@@ -386,7 +386,7 @@ h1, h2, h3 {
 
 .work-list {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(2, 1fr);
   gap: 24px;
 }
 
@@ -434,6 +434,14 @@ h1, h2, h3 {
   font-size: 1.8rem;
   letter-spacing: 0.2em;
   background: radial-gradient(circle at 70% 30%, rgba(198, 244, 50, 0.25), transparent 50%), #0f1013;
+}
+
+.work-thumb-camp {
+  color: #f6e7c1;
+  background:
+    radial-gradient(circle at 80% 25%, #f6e7c1 0 5%, transparent 5.5%),
+    linear-gradient(180deg, transparent 62%, #1f3b2d 62%),
+    linear-gradient(180deg, #0d1b2e, #2f4766);
 }
 
 .work-body {
