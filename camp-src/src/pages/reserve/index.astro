@@ -2,6 +2,7 @@
 import Base from '../../layouts/Base.astro';
 import Breadcrumb from '../../components/Breadcrumb.astro';
 import Steps from '../../components/Steps.astro';
+import Photo from '../../components/Photo.astro';
 import { SITE_TYPES, CAMP } from '../../data/camp.js';
 import { u } from '../../lib/url.js';
 const RESERVE_STEPS = ['日程・区画', 'お客さま情報', '内容の確認', '予約完了'];
@@ -48,6 +49,9 @@ const RESERVE_STEPS = ['日程・区画', 'お客さま情報', '内容の確認
 
         <aside class="summary" aria-labelledby="sum-title">
           <h2 id="sum-title">選択中の内容</h2>
+          <div class="sum-photos">
+            {SITE_TYPES.map((t) => <div data-sum-photo={t.id} hidden><Photo name={`site-${t.id.toLowerCase()}`} alt={t.name} ratio="16 / 9" /></div>)}
+          </div>
           <ul class="summary-list" id="sum-list"></ul>
           <p class="summary-total"><span>合計（税込）</span><output id="sum-total">—</output></p>
           <p class="hint">※大人2名の場合の目安です。人数とオプションは次の画面で選べます。</p>
@@ -85,6 +89,7 @@ const RESERVE_STEPS = ['日程・区画', 'お客さま情報', '内容の確認
 
   function renderTabs() {
     $$('.type-tabs button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.type === state.type)));
+    $$('[data-sum-photo]').forEach((el) => { el.hidden = el.dataset.sumPhoto !== state.type; });
     const t = siteById(state.type);
     $('#type-note').innerHTML = `${esc(t.name)}：${esc(t.catch)} <a href="${u('stay/' + t.slug + '/')}" target="_blank" rel="noopener">詳しく見る</a>`;
     $$('input[name=nights]').forEach((r) => { r.checked = Number(r.value) === state.nights; });
@@ -185,5 +190,6 @@ const RESERVE_STEPS = ['日程・区画', 'お客さま情報', '内容の確認
   .book-main .h3:first-child { margin-top: 0; }
   .nights { grid-template-columns: repeat(3, 1fr); }
   .cal-day { min-height: 52px; }
+  .sum-photos .photo { margin: 0 0 14px; border-radius: 10px; }
   #type-note { margin: 0 0 8px; }
 </style>

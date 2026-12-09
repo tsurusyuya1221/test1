@@ -9,6 +9,19 @@ import path from 'node:path';
 
 const hasHero = ['webp', 'jpg', 'jpeg', 'png'].some((e) => fs.existsSync(path.join(process.cwd(), 'public/images', `hero.${e}`)));
 const fmt = (s) => s.replaceAll('-', '.');
+const DAY = [
+  { time: '06:00', photo: 'site-a', alt: '朝霧の立ちのぼる湖畔のサイト', title: '湖に霧が立つ朝', text: '湖畔サイトだけの特等席。コーヒーを淹れて、霧が晴れていくのを眺めて。' },
+  { time: '09:30', photo: 'activity-canoe', alt: '紅葉の湖をカヌーで進む2人', title: 'カヌーで湖の上へ', text: '風のない午前中は湖面が鏡のよう。ガイド付きなので、はじめてでも安心です。' },
+  { time: '13:00', photo: 'site-c', alt: '青空の下の芝生サイト', title: '芝生でのんびり昼寝', text: '区画のあいだがゆったり広い芝生サイト。子どもが走り回っても大丈夫。' },
+  { time: '17:30', photo: 'site-d', alt: '夕暮れの湖畔に灯るグランピングドーム', title: '夕暮れの湖畔', text: '空が紫色に染まる時間。デッキのあかりが灯ると、夜のはじまりです。' },
+  { time: '19:00', photo: 'activity-fire', alt: '焚き火台で燃える薪と鉄鍋', title: '焚き火を囲む夜', text: '地元の野菜とジビエで夕食を。薪は管理棟で1束700円から。' },
+  { time: '21:00', photo: 'activity-stars', alt: '湖の上の天の川を見上げる家族', title: '天の川の下で', text: '街あかりが届かない標高1,000m。晴れた夜は、天の川が湖に映ります。' },
+];
+const VOICES = [
+  { stars: 5, text: '湖畔サイトで朝起きたら、一面の霧。子どもたちも「雲の中みたい」と大喜びでした。区画が広くて、隣を気にせず過ごせたのもよかったです。', who: '30代・4人家族', site: '湖畔プレミアムサイト' },
+  { stars: 5, text: '道具を何も持っていなくても、グランピングなら手ぶらでOK。夜はデッキから星を見ながらBBQ。記念日にまた来たいです。', who: '20代・カップル', site: 'グランピングドーム' },
+  { stars: 4, text: '電源付きなので冬でも電気毛布で快適でした。管理棟まで近く、トイレもきれい。予約がオンラインで完結するのが便利です。', who: '40代・ソロキャンプ', site: '森のオートサイト' },
+];
 ---
 <Base>
   <section class="hero">
@@ -76,7 +89,30 @@ const fmt = (s) => s.replaceAll('-', '.');
         <p>朝は湖面に立ちのぼる霧を、夜は天の川を。はじめての方もベテランの方も、思い思いの過ごし方で楽しんでください。</p>
         <a class="btn btn-line" href={u('about/')}>はじめての方へ</a>
       </div>
-      <Photo name="activity-stars" alt="湖畔から見上げる天の川" ratio="4 / 3" />
+      <div class="concept-photos">
+        <Photo name="site-a" alt="朝霧の立ちのぼる湖畔のテントサイト" ratio="4 / 3" class="cp-main" />
+        <Photo name="activity-fire" alt="夜の焚き火と鉄鍋" ratio="1 / 1" class="cp-sub" />
+      </div>
+    </div>
+  </section>
+
+  <section class="section day bg-night">
+    <div class="wrap">
+      <p class="eyebrow center">A day at Rurigamori</p>
+      <h2 class="title center">瑠璃ヶ森の、ある一日。</h2>
+      <p class="title-lead center day-lead">朝霧の湖から、満天の星まで。時間とともに表情を変える景色を、まるごと楽しんでください。</p>
+      <ol class="day-list">
+        {DAY.map((d) => (
+          <li class="day-item" data-reveal>
+            <Photo name={d.photo} alt={d.alt} ratio="4 / 5" />
+            <div class="day-text">
+              <p class="day-time">{d.time}</p>
+              <h3>{d.title}</h3>
+              <p>{d.text}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
     </div>
   </section>
 
@@ -92,7 +128,7 @@ const fmt = (s) => s.replaceAll('-', '.');
     </div>
   </section>
 
-  <section class="section bg-night">
+  <section class="section">
     <div class="wrap">
       <p class="eyebrow center">Activity</p>
       <h2 class="title center">湖と森で、あそぶ。</h2>
@@ -100,6 +136,23 @@ const fmt = (s) => s.replaceAll('-', '.');
         <a class="card act-card" href={u('activity/')}><Photo name="activity-canoe" alt="朝霧の湖をカヌーで進む" /><div class="card-body"><h3>カヌー・SUP体験</h3><p>ガイド付きで、はじめてでも安心。</p></div></a>
         <a class="card act-card" href={u('activity/')}><Photo name="activity-fire" alt="焚き火台で燃える薪" /><div class="card-body"><h3>焚き火とBBQ</h3><p>地元の野菜とジビエのBBQセットも。</p></div></a>
         <a class="card act-card" href={u('activity/')}><Photo name="activity-stars" alt="満天の星空" /><div class="card-body"><h3>星空観察</h3><p>週末はスタッフによる星空ガイド。</p></div></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section bg-cream voice">
+    <div class="wrap">
+      <p class="eyebrow center">Voice</p>
+      <h2 class="title center">お客さまの声</h2>
+      <p class="title-lead center">※ 架空のサイトのため、掲載している声はすべて作例です。</p>
+      <div class="grid-3">
+        {VOICES.map((v) => (
+          <figure class="voice-card" data-reveal>
+            <p class="voice-stars" aria-label={`5段階中${v.stars}`}>{'★'.repeat(v.stars)}{'☆'.repeat(5 - v.stars)}</p>
+            <blockquote>{v.text}</blockquote>
+            <figcaption><b>{v.who}</b>{v.site}</figcaption>
+          </figure>
+        ))}
       </div>
     </div>
   </section>
@@ -160,6 +213,31 @@ const fmt = (s) => s.replaceAll('-', '.');
   .news-list a, .news-more { color: #e9efe6; }
   .news-more { font-size: .85rem; white-space: nowrap; }
 
+  .hero-bg :global(.photo img) { animation: heroZoom 24s ease-out both; }
+  @keyframes heroZoom { from { transform: scale(1.12); } to { transform: scale(1); } }
+
+  .concept-photos { position: relative; padding: 0 0 48px 0; }
+  .concept-photos :global(.cp-main) { border-radius: var(--radius); box-shadow: var(--shadow); }
+  .concept-photos :global(.cp-sub) { position: absolute; right: -16px; bottom: 0; width: 38%; border: 6px solid var(--paper); border-radius: var(--radius); box-shadow: 0 12px 30px rgba(0, 0, 0, .25); }
+
+  .day { overflow: hidden; }
+  .day-lead { color: #b9c4d3; }
+  .day-list { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px 24px; margin: 0; padding: 0; list-style: none; }
+  .day-item { position: relative; overflow: hidden; border-radius: var(--radius); }
+  .day-item :global(.photo) { transition: transform .8s ease; }
+  .day-item:hover :global(.photo) { transform: scale(1.04); }
+  .day-text { position: absolute; inset: auto 0 0 0; padding: 60px 22px 20px; color: var(--white); background: linear-gradient(180deg, transparent, rgba(6, 12, 20, .85)); }
+  .day-text h3 { margin: 0 0 6px; font-size: 1.15rem; }
+  .day-text p { margin: 0; font-size: .86rem; line-height: 1.7; color: #dbe2ea; }
+  .day-text .day-time { margin: 0 0 2px; font-family: "Josefin Sans", sans-serif; font-size: 1.6rem; font-weight: 700; letter-spacing: .06em; color: var(--amber); }
+  .day-item:nth-child(3n+2) { transform: translateY(32px); }
+
+  .voice-card { display: flex; flex-direction: column; margin: 0; padding: 28px 26px 24px; background: var(--white); border-radius: var(--radius); box-shadow: var(--shadow); }
+  .voice-stars { margin: 0 0 10px; letter-spacing: .15em; color: var(--amber); }
+  .voice-card blockquote { flex: 1; margin: 0 0 18px; font-size: .95rem; line-height: 1.9; }
+  .voice-card figcaption { padding-top: 14px; font-size: .82rem; color: var(--muted); border-top: 1px dashed var(--line); }
+  .voice-card figcaption b { display: block; color: var(--forest); }
+
   .concept-title { margin: 0 0 16px; font-size: clamp(1.6rem, 3.4vw, 2.4rem); font-weight: 900; color: var(--forest); }
   .act-card :global(.card-body) h3 { color: var(--forest); }
 
@@ -169,7 +247,12 @@ const fmt = (s) => s.replaceAll('-', '.');
   .flow b { display: block; margin-bottom: 4px; font-size: 1.05rem; color: var(--forest); }
   .link-card .eyebrow { margin-bottom: 0; }
 
-  @media (max-width: 1040px) { .flow { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 1040px) {
+    .flow { grid-template-columns: 1fr 1fr; }
+    .day-list { grid-template-columns: 1fr 1fr; }
+    .day-item:nth-child(3n+2) { transform: none; }
+  }
+  @media (prefers-reduced-motion: reduce) { .hero-bg :global(.photo img) { animation: none; } }
   @media (max-width: 760px) {
     .hero-inner { padding: 64px 16px 32px; }
     .hero-facts { grid-template-columns: 1fr; margin-bottom: 24px; }
@@ -178,5 +261,8 @@ const fmt = (s) => s.replaceAll('-', '.');
     .news-inner { grid-template-columns: 1fr; gap: 6px; }
     .news-list time { display: block; }
     .flow { grid-template-columns: 1fr; }
+    .concept-photos :global(.cp-sub) { right: -4px; width: 42%; border-width: 4px; }
+    .day-list { display: flex; gap: 14px; margin: 0 -16px; padding: 0 16px 8px; overflow-x: auto; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; }
+    .day-item { flex: 0 0 78%; scroll-snap-align: center; }
   }
 </style>
