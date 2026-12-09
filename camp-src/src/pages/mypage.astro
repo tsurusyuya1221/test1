@@ -1,0 +1,263 @@
+---
+import Base from '../layouts/Base.astro';
+import Breadcrumb from '../components/Breadcrumb.astro';
+import { u } from '../lib/url.js';
+---
+<Base title="マイページ" description="予約の確認・キャンセル、会員情報の変更ができます。" hideCta>
+  <Breadcrumb items={[{ label: 'マイページ' }]} />
+  <section class="section">
+    <div class="wrap-narrow mypage">
+      <div class="mp-head">
+        <div>
+          <p class="eyebrow">MY PAGE</p>
+          <h1 class="title"><span id="me-name">—</span> 様</h1>
+        </div>
+        <button class="btn btn-line btn-sm" type="button" id="logout">ログアウト</button>
+      </div>
+      <p class="alert alert-ok" id="flash" role="status"></p>
+
+      <div class="tabs" role="tablist" aria-label="マイページのメニュー">
+        <button role="tab" id="tab-reservations" aria-controls="panel-reservations" aria-selected="true">予約の確認</button>
+        <button role="tab" id="tab-profile" aria-controls="panel-profile" aria-selected="false" tabindex="-1">会員情報</button>
+        <button role="tab" id="tab-security" aria-controls="panel-security" aria-selected="false" tabindex="-1">パスワード・退会</button>
+      </div>
+
+      <div role="tabpanel" id="panel-reservations" aria-labelledby="tab-reservations">
+        <div class="btn-row mp-new"><a class="btn btn-amber" href={u('reserve/')}>新しく予約する</a></div>
+        <h2 class="h2">今後のご予約</h2>
+        <div id="list-upcoming"><p class="empty">読み込み中…</p></div>
+        <h2 class="h2">過去・キャンセル済み</h2>
+        <div id="list-past"></div>
+      </div>
+
+      <div role="tabpanel" id="panel-profile" aria-labelledby="tab-profile" hidden>
+        <form class="panel form" id="profile-form" novalidate>
+          <h2 class="panel-title">会員情報の変更</h2>
+          <div class="field">
+            <label for="p-email">メールアドレス</label>
+            <input class="input" id="p-email" type="email" disabled>
+            <p class="hint">メールアドレス（ログインID）の変更はお問い合わせください。</p>
+          </div>
+          <div class="form-row">
+            <div class="field"><label for="name">お名前<span class="req">必須</span></label><input class="input" id="name" type="text" autocomplete="name"></div>
+            <div class="field"><label for="kana">ふりがな<span class="req">必須</span></label><input class="input" id="kana" type="text"></div>
+          </div>
+          <div class="field"><label for="tel">電話番号<span class="req">必須</span></label><input class="input" id="tel" type="tel" autocomplete="tel" inputmode="tel"></div>
+          <div class="form-row">
+            <div class="field"><label for="zip">郵便番号<span class="opt">任意</span></label><input class="input" id="zip" type="text" autocomplete="postal-code" inputmode="numeric"></div>
+            <div class="field"><label for="address">住所<span class="opt">任意</span></label><input class="input" id="address" type="text" autocomplete="street-address"></div>
+          </div>
+          <button class="btn btn-amber" type="submit">変更を保存する</button>
+        </form>
+      </div>
+
+      <div role="tabpanel" id="panel-security" aria-labelledby="tab-security" hidden>
+        <form class="panel form" id="pw-form" novalidate>
+          <h2 class="panel-title">パスワードの変更</h2>
+          <div class="field">
+            <label for="cur-pw">現在のパスワード</label>
+            <div class="pw-wrap"><input class="input" id="cur-pw" type="password" autocomplete="current-password"><button class="pw-toggle" type="button" data-pw-toggle="cur-pw" aria-pressed="false">表示</button></div>
+          </div>
+          <div class="field">
+            <label for="new-pw">新しいパスワード</label>
+            <div class="pw-wrap"><input class="input" id="new-pw" type="password" autocomplete="new-password"><button class="pw-toggle" type="button" data-pw-toggle="new-pw" aria-pressed="false">表示</button></div>
+            <p class="hint">8文字以上・英字と数字を両方含める</p>
+          </div>
+          <p class="alert alert-error" id="pw-error" role="alert"></p>
+          <button class="btn btn-amber" type="submit">パスワードを変更する</button>
+        </form>
+        <div class="panel">
+          <h2 class="panel-title">退会</h2>
+          <p>退会すると、会員情報と予約履歴が削除され、元に戻せません。今後のご予約がある場合は、先にキャンセルしてください。</p>
+          <p class="alert alert-error" id="withdraw-error" role="alert"></p>
+          <button class="btn btn-danger" type="button" id="withdraw">退会する</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <dialog class="modal" id="cancel-dialog" aria-labelledby="cancel-title">
+    <form class="modal-body" method="dialog" id="cancel-form">
+      <h2 id="cancel-title">予約をキャンセルしますか？</h2>
+      <dl class="confirm-list" id="cancel-info"></dl>
+      <p class="alert alert-warn" id="cancel-fee"></p>
+      <p class="alert alert-error" id="cancel-error" role="alert"></p>
+      <div class="btn-row form-btns">
+        <button class="btn btn-line" value="close" type="submit">やめる</button>
+        <button class="btn btn-danger" type="button" id="cancel-do">キャンセルを確定する</button>
+      </div>
+    </form>
+  </dialog>
+</Base>
+
+<script>
+  import { myReservations, cancelReservation, updateProfile, changePassword, deleteAccount, logout, validatePassword } from '../scripts/store.js';
+  import { siteById } from '../data/camp.js';
+  import { formatDate, yen, cancelFee, fromISO, addDays, today } from '../lib/booking.js';
+  import { $, $$, esc, param, requireLogin, validate, R, bindPasswordToggles, busy } from '../scripts/ui.js';
+  import { u } from '../lib/url.js';
+
+  const me = requireLogin();
+  const flash = (msg) => { $('#flash').textContent = msg; window.scrollTo({ top: 0, behavior: 'smooth' }); };
+
+  if (me) {
+    $('#me-name').textContent = me.name;
+    bindPasswordToggles();
+
+    // ---------- タブ（矢印キーでも移動できる） ----------
+    const tabs = $$('[role=tab]');
+    const select = (tab) => {
+      tabs.forEach((t) => {
+        const on = t === tab;
+        t.setAttribute('aria-selected', String(on));
+        t.tabIndex = on ? 0 : -1;
+        document.getElementById(t.getAttribute('aria-controls')).hidden = !on;
+      });
+      history.replaceState(null, '', '?tab=' + tab.id.replace('tab-', ''));
+    };
+    tabs.forEach((t, i) => {
+      t.addEventListener('click', () => select(t));
+      t.addEventListener('keydown', (e) => {
+        const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+        if (!d) return;
+        const n = tabs[(i + d + tabs.length) % tabs.length];
+        select(n); n.focus();
+      });
+    });
+    const initial = $('#tab-' + param('tab'));
+    if (initial) select(initial);
+
+    // ---------- 予約一覧 ----------
+    const statusBadge = (r, past) =>
+      r.status === 'cancelled' ? '<span class="badge badge-gray">キャンセル済み</span>'
+      : r.status === 'checkedin' ? '<span class="badge">ご利用済み</span>'
+      : past ? '<span class="badge badge-gray">ご利用日を過ぎました</span>'
+      : '<span class="badge badge-amber">予約確定</span>';
+
+    const card = (r) => {
+      const t = siteById(r.type);
+      const out = addDays(fromISO(r.checkin), r.nights);
+      const past = out < today();
+      const cls = r.status === 'cancelled' ? 'is-cancelled' : past ? 'is-past' : '';
+      const canCancel = r.status === 'confirmed' && fromISO(r.checkin) >= today();
+      return `<article class="res-card ${cls}">
+        <div>
+          ${statusBadge(r, past)} <span class="hint">予約番号 ${esc(r.id)}</span>
+          <h3>${formatDate(r.checkin)}から ${r.nights}泊</h3>
+          <p>${esc(t.name)}　区画 <b>${esc(r.plot)}</b>／大人${r.adults}・小学生${r.children}・未就学児${r.infants}</p>
+          <p>合計 <b>${yen(r.total)}</b>${r.status === 'cancelled' ? `（キャンセル料 ${yen(r.cancelFee?.amount || 0)}）` : '（当日払い）'}</p>
+        </div>
+        <div class="res-actions">
+          <button class="btn btn-line btn-sm" type="button" data-detail="${esc(r.id)}" aria-expanded="false">詳細</button>
+          ${canCancel ? `<button class="btn btn-text" type="button" data-cancel="${esc(r.id)}">キャンセルする</button>` : ''}
+        </div>
+        <dl class="confirm-list res-detail" id="detail-${esc(r.id)}" hidden>
+          ${r.lines.map((l) => `<dt>${esc(l.label)}</dt><dd>${yen(l.amount)}</dd>`).join('')}
+          <dt>到着予定</dt><dd>${esc(r.arrival)}</dd>
+          ${r.car ? `<dt>車のナンバー</dt><dd>${esc(r.car)}</dd>` : ''}
+          ${r.note ? `<dt>ご要望</dt><dd>${esc(r.note)}</dd>` : ''}
+        </dl>
+      </article>`;
+    };
+
+    let list = [];
+    const renderList = async () => {
+      list = await myReservations();
+      const isPast = (r) => r.status !== 'confirmed' || addDays(fromISO(r.checkin), r.nights) < today();
+      const upcoming = list.filter((r) => !isPast(r));
+      const past = list.filter(isPast).reverse();
+      $('#list-upcoming').innerHTML = upcoming.length ? upcoming.map(card).join('') : `<p class="empty">今後のご予約はありません。<br><a href="${u('reserve/')}">空き状況を見る</a></p>`;
+      $('#list-past').innerHTML = past.length ? past.map(card).join('') : '<p class="empty">履歴はありません。</p>';
+    };
+    renderList();
+
+    // ---------- 詳細の開閉・キャンセル ----------
+    const dialog = $('#cancel-dialog');
+    let target = null;
+    $('#panel-reservations').addEventListener('click', (e) => {
+      const d = e.target.closest('[data-detail]');
+      if (d) {
+        const box = document.getElementById('detail-' + d.dataset.detail);
+        box.hidden = !box.hidden;
+        d.setAttribute('aria-expanded', String(!box.hidden));
+        d.textContent = box.hidden ? '詳細' : '閉じる';
+      }
+      const c = e.target.closest('[data-cancel]');
+      if (c) {
+        target = list.find((r) => r.id === c.dataset.cancel);
+        const fee = cancelFee(target);
+        const t = siteById(target.type);
+        $('#cancel-info').innerHTML = `<dt>予約番号</dt><dd>${esc(target.id)}</dd><dt>日程</dt><dd>${formatDate(target.checkin)}から ${target.nights}泊</dd><dt>サイト</dt><dd>${esc(t.short)}　区画 ${esc(target.plot)}</dd>`;
+        $('#cancel-fee').innerHTML = fee.rate
+          ? `ご利用日の${esc(fee.label)}のため、キャンセル料 <b>${fee.rate}%（${yen(fee.amount)}）</b>がかかります。`
+          : `${esc(fee.label)}のキャンセルのため、<b>キャンセル料はかかりません</b>。`;
+        $('#cancel-error').textContent = '';
+        dialog.showModal();
+      }
+    });
+    $('#cancel-do').addEventListener('click', async (e) => {
+      const btn = e.currentTarget;
+      busy(btn, true, 'キャンセル中…');
+      try {
+        await cancelReservation(target.id, cancelFee(target));
+        dialog.close();
+        await renderList();
+        flash(`予約 ${target.id} をキャンセルしました。`);
+      } catch (err) {
+        $('#cancel-error').textContent = err.message;
+      } finally { busy(btn, false); }
+    });
+
+    // ---------- 会員情報 ----------
+    const pf = $('#profile-form');
+    $('#p-email').value = me.email;
+    ['name', 'kana', 'tel', 'zip', 'address'].forEach((k) => { $('#' + k, pf).value = me[k] || ''; });
+    pf.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!validate(pf, { name: R.required('お名前'), kana: R.kana, tel: R.tel, zip: R.zip })) return;
+      const btn = pf.querySelector('[type=submit]');
+      busy(btn, true, '保存中…');
+      const changes = Object.fromEntries(['name', 'kana', 'tel', 'zip', 'address'].map((k) => [k, $('#' + k, pf).value.trim()]));
+      const updated = await updateProfile(changes);
+      busy(btn, false);
+      $('#me-name').textContent = updated.name;
+      flash('会員情報を保存しました。');
+    });
+
+    // ---------- パスワード変更 ----------
+    const pw = $('#pw-form');
+    pw.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      $('#pw-error').textContent = '';
+      if (!validate(pw, { 'cur-pw': R.required('現在のパスワード'), 'new-pw': (v) => (!v ? '新しいパスワードを入力してください。' : validatePassword(v)) })) return;
+      const btn = pw.querySelector('[type=submit]');
+      busy(btn, true, '変更中…');
+      try {
+        await changePassword($('#cur-pw').value, $('#new-pw').value);
+        pw.reset();
+        flash('パスワードを変更しました。');
+      } catch (err) {
+        $('#pw-error').textContent = err.message;
+      } finally { busy(btn, false); }
+    });
+
+    // ---------- 退会・ログアウト ----------
+    $('#withdraw').addEventListener('click', async () => {
+      if (!confirm('本当に退会しますか？この操作は取り消せません。')) return;
+      try {
+        await deleteAccount();
+        location.href = u('');
+      } catch (err) { $('#withdraw-error').textContent = err.message; }
+    });
+    $('#logout').addEventListener('click', async () => { await logout(); location.href = u(''); });
+  }
+</script>
+<style is:global>
+  .mp-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; margin-bottom: 16px; }
+  .mp-head .title { margin: 0; }
+  #flash { margin-bottom: 16px; }
+  .mp-new { justify-content: flex-end; margin-bottom: 8px; }
+  .res-detail { grid-column: 1 / -1; font-size: .88rem; }
+  [role=tabpanel] .panel + .panel { margin-top: 24px; }
+  .form-btns { justify-content: space-between; margin-top: 16px; }
+</style>

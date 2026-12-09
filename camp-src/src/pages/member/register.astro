@@ -1,0 +1,201 @@
+---
+import Base from '../../layouts/Base.astro';
+import Breadcrumb from '../../components/Breadcrumb.astro';
+import Steps from '../../components/Steps.astro';
+import { u } from '../../lib/url.js';
+---
+<Base title="会員登録" description="無料の会員登録で、オンライン予約・予約の確認やキャンセルができます。" hideCta>
+  <Breadcrumb items={[{ label: '会員登録' }]} />
+  <section class="section">
+    <div class="wrap-narrow">
+      <h1 class="title center">会員登録（無料）</h1>
+      <Steps steps={['情報の入力', '内容の確認', 'メール認証', '登録完了']} current={1} />
+
+      <!-- 1. 入力 -->
+      <div data-view="input">
+        <h2 class="sr-only">情報の入力</h2>
+        <div class="alert alert-info"><p>会員登録をすると、24時間オンラインで予約でき、マイページから予約の確認・キャンセルができます。<br>すでに登録済みの方は<a href={u('member/login/')}>ログイン</a>してください。</p></div>
+        <form class="panel form" id="reg-form" novalidate>
+          <div class="demo-note"><b>実在の個人情報は入力しないでください</b>制作サンプルのため、入力内容はお使いのブラウザ内にのみ保存されます。架空の名前や「test@example.com」などでお試しください。</div>
+          <div class="field">
+            <label for="email">メールアドレス<span class="req">必須</span></label>
+            <input class="input" id="email" type="email" autocomplete="email" inputmode="email" placeholder="example@mail.com" required>
+            <p class="hint">ログインIDになります。確認コードをこのアドレスに送ります。</p>
+          </div>
+          <div class="form-row">
+            <div class="field">
+              <label for="password">パスワード<span class="req">必須</span></label>
+              <div class="pw-wrap"><input class="input" id="password" type="password" autocomplete="new-password" required aria-describedby="pw-hint"><button class="pw-toggle" type="button" data-pw-toggle="password" aria-pressed="false">表示</button></div>
+              <p class="hint" id="pw-hint">8文字以上・英字と数字を両方含める</p>
+            </div>
+            <div class="field">
+              <label for="password2">パスワード（確認）<span class="req">必須</span></label>
+              <div class="pw-wrap"><input class="input" id="password2" type="password" autocomplete="new-password" required><button class="pw-toggle" type="button" data-pw-toggle="password2" aria-pressed="false">表示</button></div>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="field">
+              <label for="name">お名前<span class="req">必須</span></label>
+              <input class="input" id="name" type="text" autocomplete="name" placeholder="森野 花子" required>
+            </div>
+            <div class="field">
+              <label for="kana">ふりがな<span class="req">必須</span></label>
+              <input class="input" id="kana" type="text" placeholder="もりの はなこ" required>
+            </div>
+          </div>
+          <div class="field">
+            <label for="tel">電話番号<span class="req">必須</span></label>
+            <input class="input" id="tel" type="tel" autocomplete="tel" inputmode="tel" placeholder="090-1234-5678" required>
+            <p class="hint">当日の緊急連絡に使います。</p>
+          </div>
+          <div class="form-row">
+            <div class="field">
+              <label for="zip">郵便番号<span class="opt">任意</span></label>
+              <input class="input" id="zip" type="text" autocomplete="postal-code" inputmode="numeric" placeholder="123-4567">
+            </div>
+            <div class="field">
+              <label for="address">住所<span class="opt">任意</span></label>
+              <input class="input" id="address" type="text" autocomplete="street-address" placeholder="東京都〇〇区〇〇1-2-3">
+            </div>
+          </div>
+          <div class="field">
+            <label class="check"><input id="agree" type="checkbox" required><span><a href={u('terms/')} target="_blank" rel="noopener">利用規約</a>と<a href={u('privacy/')} target="_blank" rel="noopener">プライバシーポリシー</a>に同意する<span class="req">必須</span></span></label>
+          </div>
+          <button class="btn btn-amber btn-block" type="submit">入力内容を確認する</button>
+        </form>
+      </div>
+
+      <!-- 2. 確認 -->
+      <div data-view="confirm" hidden>
+        <div class="panel">
+          <h2 class="panel-title">入力内容の確認</h2>
+          <dl class="confirm-list" id="confirm-list"></dl>
+          <p class="alert alert-error" id="reg-error" role="alert"></p>
+          <div class="btn-row center confirm-btns">
+            <button class="btn btn-line" type="button" id="back-input">修正する</button>
+            <button class="btn btn-amber" type="button" id="do-register">登録して確認コードを送る</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. メール認証 -->
+      <div data-view="verify" hidden>
+        <form class="panel form" id="verify-form" novalidate>
+          <h2 class="panel-title">メールアドレスの確認</h2>
+          <p><b id="verify-email"></b> に6桁の確認コードを送りました。メールに記載されたコードを入力してください（有効期限30分）。</p>
+          <div class="demo-note"><b>デモ用：メールの代わりにここに表示しています</b>確認コード <span class="demo-code" id="demo-code"></span></div>
+          <div class="field">
+            <label for="code">確認コード<span class="req">必須</span></label>
+            <input class="input code-input" id="code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required>
+          </div>
+          <p class="alert alert-error" id="verify-error" role="alert"></p>
+          <button class="btn btn-amber btn-block" type="submit">認証して登録を完了する</button>
+          <p class="hint center">コードが届かない場合は、迷惑メールフォルダをご確認ください。</p>
+        </form>
+      </div>
+
+      <!-- 4. 完了 -->
+      <div data-view="done" hidden>
+        <div class="panel center">
+          <h2 class="panel-title">会員登録が完了しました</h2>
+          <p><span id="done-name"></span> 様、ご登録ありがとうございます。<br>ログインした状態になりました。さっそくご予約いただけます。</p>
+          <div class="btn-row center">
+            <a class="btn btn-amber" id="done-next" href={u('reserve/')}>空き状況を見て予約する</a>
+            <a class="btn btn-line" href={u('mypage/')}>マイページへ</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  import { startSignup, verifySignup, pendingSignup, currentUser, validatePassword } from '../../scripts/store.js';
+  import { $, esc, validate, liveValidate, R, bindPasswordToggles, showView, busy, param } from '../../scripts/ui.js';
+  import { u } from '../../lib/url.js';
+
+  const form = $('#reg-form');
+  bindPasswordToggles();
+  const next = param('next');
+  if (next && next.startsWith(u(''))) $('#done-next').href = next;
+
+  if (currentUser()) {
+    $('[data-view="input"] .alert').innerHTML = 'すでにログインしています。<a href="' + u('mypage/') + '">マイページへ</a>';
+  }
+
+  const rules = {
+    email: R.email,
+    password: (v) => (!v ? 'パスワードを入力してください。' : validatePassword(v)),
+    password2: (v, f) => (!v ? '確認のため、もう一度入力してください。' : v !== f.querySelector('#password').value ? 'パスワードが一致しません。' : ''),
+    name: R.required('お名前'),
+    kana: R.kana,
+    tel: R.tel,
+    zip: R.zip,
+    agree: (v) => (v ? '' : '利用規約とプライバシーポリシーへの同意が必要です。'),
+  };
+  liveValidate(form, rules);
+
+  let data = null;
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    if (!validate(form, rules)) return;
+    const v = (id) => $('#' + id).value.trim();
+    data = { email: v('email'), password: $('#password').value, name: v('name'), kana: v('kana'), tel: v('tel'), zip: v('zip'), address: v('address') };
+    const rows = [
+      ['メールアドレス', data.email], ['パスワード', '●'.repeat(data.password.length)], ['お名前', data.name], ['ふりがな', data.kana],
+      ['電話番号', data.tel], ['郵便番号', data.zip || '（未入力）'], ['住所', data.address || '（未入力）'],
+    ];
+    $('#confirm-list').innerHTML = rows.map(([k, val]) => `<dt>${k}</dt><dd>${esc(val)}</dd>`).join('');
+    $('#reg-error').textContent = '';
+    showView('confirm');
+  });
+
+  $('#back-input').addEventListener('click', () => showView('input'));
+
+  $('#do-register').addEventListener('click', async (e) => {
+    const btn = e.currentTarget;
+    busy(btn, true, '送信中…');
+    try {
+      const r = await startSignup(data);
+      $('#verify-email').textContent = r.email;
+      $('#demo-code').textContent = r.code;
+      showView('verify');
+    } catch (err) {
+      $('#reg-error').textContent = err.message;
+    } finally {
+      busy(btn, false);
+    }
+  });
+
+  $('#verify-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const btn = e.submitter || $('#verify-form button[type=submit]');
+    const code = $('#code').value;
+    if (!/^\d{6}$/.test(code.trim())) { $('#verify-error').textContent = '6桁の数字を入力してください。'; return; }
+    busy(btn, true, '確認中…');
+    try {
+      const user = await verifySignup(code);
+      $('#done-name').textContent = user.name;
+      showView('done');
+      // ヘッダーの表示を「マイページ」に切り替える
+      const acc = document.querySelector('[data-account]');
+      if (acc) { acc.href = u('mypage/'); acc.querySelector('[data-account-label]').textContent = 'マイページ'; acc.classList.add('is-login'); }
+    } catch (err) {
+      $('#verify-error').textContent = err.message;
+    } finally {
+      busy(btn, false);
+    }
+  });
+
+  // 認証の途中で再読み込みした場合は、認証画面から再開
+  const p = pendingSignup();
+  if (p) {
+    $('#verify-email').textContent = p.email;
+    $('#demo-code').textContent = p.code;
+    showView('verify');
+  }
+</script>
+<style>
+  .confirm-btns { margin-top: 24px; }
+  [data-view] h2:focus { outline: none; }
+</style>

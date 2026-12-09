@@ -1,0 +1,185 @@
+---
+import Base from '../../layouts/Base.astro';
+import Breadcrumb from '../../components/Breadcrumb.astro';
+import Steps from '../../components/Steps.astro';
+import { OPTIONS, CAMP, ENTRY_FEE } from '../../data/camp.js';
+import { u } from '../../lib/url.js';
+const groups = [...new Set(OPTIONS.map((o) => o.group))];
+const people = [
+  { id: 'adults', label: '大人', sub: '中学生以上' },
+  { id: 'children', label: '小学生', sub: '' },
+  { id: 'infants', label: '未就学児', sub: '無料' },
+];
+---
+<Base title="お客さま情報の入力｜ご予約" description="人数・到着予定時刻・オプションを入力してください。" hideCta>
+  <Breadcrumb items={[{ label: '空き状況・ご予約', href: 'reserve/' }, { label: 'お客さま情報' }]} />
+  <section class="section">
+    <div class="wrap">
+      <h1 class="title">お客さま情報の入力</h1>
+      <Steps steps={['日程・区画', 'お客さま情報', '内容の確認', '予約完了']} current={2} />
+      <div class="book-layout">
+        <form class="form" id="res-form" novalidate>
+          <div class="panel">
+            <h2 class="panel-title">代表者</h2>
+            <dl class="confirm-list" id="rep"></dl>
+            <p class="hint">変更は<a href={u('mypage/?tab=profile')}>マイページの会員情報</a>から行えます。</p>
+          </div>
+
+          <div class="panel" role="group" aria-labelledby="people-title">
+            <h2 class="panel-title" id="people-title">人数</h2>
+            <ul class="opt-list">
+              {people.map((p) => (
+                <li>
+                  <span><span class="opt-name" id={`${p.id}-label`}>{p.label}</span>{p.sub && <span class="opt-price">{p.sub}</span>}</span>
+                  <span class="qty" data-qty={p.id} role="group" aria-labelledby={`${p.id}-label`}>
+                    <button type="button" data-step="-1" aria-label={`${p.label}を減らす`}>−</button>
+                    <output id={p.id} aria-live="polite">0</output>
+                    <button type="button" data-step="1" aria-label={`${p.label}を増やす`}>＋</button>
+                  </span>
+                </li>
+              ))}
+            </ul>
+            <p class="hint" id="cap-note"></p>
+            <p class="alert alert-error" id="people-error" role="alert"></p>
+          </div>
+
+          <div class="panel">
+            <h2 class="panel-title">ご到着・お車</h2>
+            <div class="form-row">
+              <div class="field">
+                <label for="arrival">到着予定時刻<span class="req">必須</span></label>
+                <select class="select" id="arrival" required>
+                  <option value="">選択してください</option>
+                  <option>13:00〜14:00</option><option>14:00〜15:00</option><option>15:00〜16:00</option><option>16:00〜17:00</option>
+                </select>
+                <p class="hint">チェックインは{CAMP.checkin}です。遅れる場合はお電話ください。</p>
+              </div>
+              <div class="field" id="car-field">
+                <label for="car">車のナンバー<span class="opt">任意</span></label>
+                <input class="input" id="car" type="text" placeholder="例：品川 300 あ 12-34">
+                <p class="hint">場内の駐車確認に使います（区画への乗り入れは1台まで）。</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <h2 class="panel-title">オプション（レンタル・食材）</h2>
+            <p class="hint">当日の受付でも追加できますが、数に限りがあるため事前予約がおすすめです。</p>
+            {groups.map((g) => (
+              <Fragment>
+                <h3 class="h3">{g}</h3>
+                <ul class="opt-list">
+                  {OPTIONS.filter((o) => o.group === g).map((o) => (
+                    <li>
+                      <span><span class="opt-name" id={`opt-${o.id}-label`}>{o.name}</span><span class="opt-price">{o.price.toLocaleString()}円／{o.unit}</span></span>
+                      <span class="qty" data-opt={o.id} role="group" aria-labelledby={`opt-${o.id}-label`}>
+                        <button type="button" data-step="-1" aria-label={`${o.name}を減らす`}>−</button>
+                        <output id={`opt-${o.id}`} aria-live="polite">0</output>
+                        <button type="button" data-step="1" aria-label={`${o.name}を増やす`}>＋</button>
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </Fragment>
+            ))}
+          </div>
+
+          <div class="panel">
+            <h2 class="panel-title">ご要望・連絡事項</h2>
+            <div class="field">
+              <label for="note">ご要望<span class="opt">任意</span></label>
+              <textarea class="textarea" id="note" rows="4" maxlength="400" placeholder="例：ペット（小型犬1匹）を連れて行きます／アレルギーがあります など"></textarea>
+            </div>
+          </div>
+          <div class="btn-row form-btns">
+            <a class="btn btn-line" href={u('reserve/')}>日程・区画を選び直す</a>
+            <button class="btn btn-amber" type="submit">予約内容を確認する</button>
+          </div>
+        </form>
+
+        <aside class="summary" aria-labelledby="sum-title">
+          <h2 id="sum-title">お見積り</h2>
+          <p class="summary-meta" id="sum-meta"></p>
+          <ul class="summary-list" id="sum-list"></ul>
+          <p class="summary-total"><span>合計（税込）</span><output id="sum-total">—</output></p>
+          <p class="hint">入場料は1回の滞在につき大人{ENTRY_FEE.adult.toLocaleString()}円・小学生{ENTRY_FEE.child.toLocaleString()}円（グランピングは2名分込み）。お支払いは当日受付にて。</p>
+        </aside>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  import { OPTIONS, siteById } from '../../data/camp.js';
+  import { calcPrice, peopleError, formatDate, yen } from '../../lib/booking.js';
+  import { getDraft, saveDraft } from '../../scripts/store.js';
+  import { $, $$, esc, requireLogin, validate } from '../../scripts/ui.js';
+  import { u } from '../../lib/url.js';
+
+  const me = requireLogin();
+  const draft = getDraft();
+  if (me && (!draft || !draft.checkin || !draft.plot)) location.replace(u('reserve/'));
+
+  if (me && draft && draft.plot) {
+    const t = siteById(draft.type);
+    draft.adults = draft.adults ?? 2;
+    draft.children = draft.children ?? 0;
+    draft.infants = draft.infants ?? 0;
+    draft.options = draft.options || {};
+
+    $('#rep').innerHTML = [['お名前', me.name + '（' + me.kana + '）'], ['メール', me.email], ['電話番号', me.tel]].map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('');
+    $('#cap-note').textContent = `${t.short}は1区画${t.capacity}名様まで（未就学児を含む）。` + (t.includedPeople ? `料金に${t.includedPeople}名分が含まれます。` : '');
+    $('#sum-meta').innerHTML = `${esc(t.name)}　区画 <b>${esc(draft.plot)}</b><br>${formatDate(draft.checkin)}から${draft.nights}泊`;
+    if (!t.car) $('#car-field').innerHTML = '<p class="hint">このサイトは車の乗り入れができません。駐車場（無料）をご利用ください。</p>';
+    $('#arrival').value = draft.arrival || '';
+    if (t.car) $('#car').value = draft.car || '';
+    $('#note').value = draft.note || '';
+
+    const render = () => {
+      ['adults', 'children', 'infants'].forEach((k) => { $('#' + k).textContent = draft[k]; });
+      OPTIONS.forEach((o) => { $('#opt-' + o.id).textContent = draft.options[o.id] || 0; });
+      const total = Number(draft.adults) + Number(draft.children) + Number(draft.infants);
+      $$('[data-qty] [data-step="1"]').forEach((b) => { b.disabled = total >= t.capacity; });
+      $$('[data-qty]').forEach((q) => { q.querySelector('[data-step="-1"]').disabled = draft[q.dataset.qty] <= (q.dataset.qty === 'adults' ? 1 : 0); });
+      $$('[data-opt]').forEach((q) => {
+        const n = draft.options[q.dataset.opt] || 0;
+        q.querySelector('[data-step="-1"]').disabled = n <= 0;
+        q.querySelector('[data-step="1"]').disabled = n >= 10;
+      });
+      const { lines, total: sum } = calcPrice(draft);
+      $('#sum-list').innerHTML = lines.map((l) => `<li><span>${esc(l.label)}</span><span>${yen(l.amount)}</span></li>`).join('');
+      $('#sum-total').textContent = yen(sum);
+      $('#people-error').textContent = peopleError(draft);
+    };
+
+    $('#res-form').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-step]'); if (!b) return;
+      const step = Number(b.dataset.step);
+      const q = b.closest('[data-qty]');
+      if (q) draft[q.dataset.qty] = Math.max(0, Number(draft[q.dataset.qty]) + step);
+      const o = b.closest('[data-opt]');
+      if (o) draft.options[o.dataset.opt] = Math.max(0, (draft.options[o.dataset.opt] || 0) + step);
+      render();
+    });
+
+    $('#res-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const ok = validate($('#res-form'), { arrival: (v) => (v ? '' : '到着予定時刻を選んでください。') });
+      const pe = peopleError(draft);
+      $('#people-error').textContent = pe;
+      if (!ok || pe) { if (pe && ok) $('#people-error').scrollIntoView({ block: 'center' }); return; }
+      draft.arrival = $('#arrival').value;
+      draft.car = t.car ? $('#car').value.trim() : '';
+      draft.note = $('#note').value.trim();
+      saveDraft(draft);
+      location.href = u('reserve/confirm/');
+    });
+    render();
+  }
+</script>
+<style is:global>
+  #res-form { display: grid; gap: 20px; }
+  #res-form .panel + .panel { margin-top: 0; }
+  .form-btns { justify-content: space-between; }
+  .opt-list + .h3 { margin-top: 20px; }
+</style>

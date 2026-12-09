@@ -1,0 +1,24 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import Breadcrumb from '../components/Breadcrumb.astro';
+import { CAMP } from '../data/camp.js';
+---
+<Base title="運営会社" description="瑠璃ヶ森キャンプフィールドの運営会社の情報。">
+  <PageHead en="Company" title="運営会社" />
+  <Breadcrumb items={[{ label: '運営会社' }]} />
+  <section class="section">
+    <div class="wrap-narrow">
+      <dl class="dl">
+        <dt>会社名</dt><dd>{CAMP.company}</dd>
+        <dt>所在地</dt><dd>〒{CAMP.zip} {CAMP.address}</dd>
+        <dt>代表者</dt><dd>代表取締役 森野 湊（架空）</dd>
+        <dt>設立</dt><dd>2015年4月</dd>
+        <dt>事業内容</dt><dd>キャンプ場・グランピング施設の運営、アウトドア体験の企画</dd>
+        <dt>電話</dt><dd>{CAMP.tel}</dd>
+        <dt>旅館業許可</dt><dd>〇〇県指令 第〇〇号（グランピングドーム）</dd>
+      </dl>
+      <p class="small muted">※ 掲載している会社・人物・許可番号はすべて架空です。</p>
+    </div>
+  </section>
+</Base>

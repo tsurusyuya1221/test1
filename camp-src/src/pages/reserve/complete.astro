@@ -1,0 +1,66 @@
+---
+import Base from '../../layouts/Base.astro';
+import Breadcrumb from '../../components/Breadcrumb.astro';
+import Steps from '../../components/Steps.astro';
+import { CAMP } from '../../data/camp.js';
+import { u } from '../../lib/url.js';
+---
+<Base title="予約完了｜ご予約" description="ご予約ありがとうございます。" hideCta>
+  <Breadcrumb items={[{ label: '空き状況・ご予約', href: 'reserve/' }, { label: '予約完了' }]} />
+  <section class="section">
+    <div class="wrap-narrow">
+      <h1 class="title center">ご予約ありがとうございます</h1>
+      <Steps steps={['日程・区画', 'お客さま情報', '内容の確認', '予約完了']} current={4} />
+      <div class="panel center" id="done">
+        <p class="eyebrow">予約番号</p>
+        <p class="res-no" id="res-no">—</p>
+        <p>ご予約が確定しました。確認メールを <b id="res-mail"></b> にお送りしました。<br>当日は受付で予約番号かお名前をお伝えください。</p>
+        <dl class="confirm-list left" id="res-list"></dl>
+        <div class="btn-row center">
+          <a class="btn btn-amber" href={u('mypage/')}>マイページで予約を確認</a>
+          <a class="btn btn-line" href={u('guide/')}>ご利用ガイドを読む</a>
+        </div>
+      </div>
+      <div class="panel">
+        <h2 class="panel-title">当日までの準備</h2>
+        <ol class="prep">
+          <li>チェックインは<b>{CAMP.checkin}</b>、チェックアウトは<b>{CAMP.checkout}</b>です。</li>
+          <li>{CAMP.quietHours}は消灯・静かに過ごす時間です。</li>
+          <li>山の天気は変わりやすいため、夏でも防寒着をお持ちください。</li>
+          <li>中止・変更はマイページから。前日・当日のご連絡はお電話（{CAMP.tel}）で。</li>
+        </ol>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  import { getReservation, currentUser } from '../../scripts/store.js';
+  import { siteById } from '../../data/camp.js';
+  import { formatDate, yen } from '../../lib/booking.js';
+  import { $, esc, param, requireLogin } from '../../scripts/ui.js';
+  import { u } from '../../lib/url.js';
+
+  const me = requireLogin();
+  if (me) {
+    getReservation(param('id') || '')
+      .then((r) => {
+        const t = siteById(r.type);
+        $('#res-no').textContent = r.id;
+        $('#res-mail').textContent = me.email;
+        $('#res-list').innerHTML = [
+          ['サイト', `${t.name}　区画 ${r.plot}`],
+          ['日程', `${formatDate(r.checkin)}から ${r.nights}泊`],
+          ['人数', `大人${r.adults}名・小学生${r.children}名・未就学児${r.infants}名`],
+          ['合計（当日払い）', yen(r.total)],
+        ].map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('');
+      })
+      .catch(() => { location.replace(u('mypage/')); });
+  }
+</script>
+<style>
+  .res-no { margin: 0 0 16px; font-family: "Josefin Sans", sans-serif; font-size: 2.2rem; font-weight: 700; letter-spacing: .08em; color: var(--forest); }
+  .left { margin: 24px 0; text-align: left; }
+  .panel + .panel { margin-top: 24px; }
+  .prep { margin: 0; padding-left: 1.4em; line-height: 2; }
+</style>

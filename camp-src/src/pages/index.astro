@@ -1,0 +1,182 @@
+---
+import Base from '../layouts/Base.astro';
+import Photo from '../components/Photo.astro';
+import SiteCard from '../components/SiteCard.astro';
+import { SITE_TYPES, NEWS, CAMP } from '../data/camp.js';
+import { u } from '../lib/url.js';
+import fs from 'node:fs';
+import path from 'node:path';
+
+const hasHero = ['webp', 'jpg', 'jpeg', 'png'].some((e) => fs.existsSync(path.join(process.cwd(), 'public/images', `hero.${e}`)));
+const fmt = (s) => s.replaceAll('-', '.');
+---
+<Base>
+  <section class="hero">
+    <div class="hero-bg" aria-hidden="true">
+      {hasHero ? <Photo name="hero" alt="" ratio="auto" eager /> : (
+        <svg viewBox="0 0 1440 760" preserveAspectRatio="xMidYMax slice">
+          <defs>
+            <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d1b2e"/><stop offset=".6" stop-color="#22385a"/><stop offset="1" stop-color="#4b5d7a"/></linearGradient>
+            <linearGradient id="lake" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f4766"/><stop offset="1" stop-color="#16263b"/></linearGradient>
+            <radialGradient id="glow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffcf7a" stop-opacity=".9"/><stop offset="1" stop-color="#ffcf7a" stop-opacity="0"/></radialGradient>
+          </defs>
+          <rect width="1440" height="760" fill="url(#sky)"/>
+          <g fill="#fff" class="stars">
+            <circle cx="120" cy="80" r="1.6"/><circle cx="260" cy="150" r="1.2"/><circle cx="380" cy="60" r="2"/><circle cx="520" cy="130" r="1.3"/>
+            <circle cx="640" cy="50" r="1.5"/><circle cx="760" cy="170" r="1.1"/><circle cx="880" cy="90" r="1.8"/><circle cx="1000" cy="40" r="1.2"/>
+            <circle cx="1120" cy="140" r="1.6"/><circle cx="1240" cy="70" r="1.3"/><circle cx="1360" cy="120" r="1.9"/><circle cx="200" cy="230" r="1"/>
+            <circle cx="700" cy="250" r="1.2"/><circle cx="1300" cy="250" r="1"/><circle cx="460" cy="220" r="1"/><circle cx="960" cy="230" r="1.4"/>
+          </g>
+          <path d="M820 30c40 50 110 90 200 100" stroke="#fff" stroke-opacity=".45" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+          <circle cx="1180" cy="170" r="46" fill="#f6e7c1"/><circle cx="1200" cy="160" r="46" fill="#22385a" opacity=".85"/>
+          <path d="M0 470 L180 330 L330 450 L520 300 L720 460 L900 340 L1080 470 L1260 350 L1440 460 V560 H0Z" fill="#2a3b52"/>
+          <path d="M0 520 L140 420 L260 500 L420 400 L600 520 L780 420 L980 530 L1160 430 L1440 520 V600 H0Z" fill="#1f2e40"/>
+          <rect y="560" width="1440" height="200" fill="url(#lake)"/>
+          <g fill="#13241b"><path d="M0 760V600l40-90 40 90 30-120 40 120 30-80 30 80V760z"/><path d="M1260 760V590l35-100 35 100 30-130 35 130 30-80 15 50V760z"/></g>
+          <circle cx="420" cy="660" r="110" fill="url(#glow)"/>
+          <path d="M360 700 L420 600 L480 700 Z" fill="#e9a23b"/><path d="M420 600 L405 700 H435 Z" fill="#a86a18"/>
+          <path d="M300 760c120-50 240-50 360 0z" fill="#0f1c14"/>
+        </svg>
+      )}
+    </div>
+    <div class="wrap hero-inner">
+      <p class="hero-sub">標高1,000m・湖畔のキャンプ場</p>
+      <h1>夜は、<br>星を見るために<br>ある。</h1>
+      <p class="hero-lead">都心から車で2時間。街あかりの届かない湖のほとりで、<br>焚き火と満天の星を、心ゆくまで。</p>
+      <div class="btn-row">
+        <a class="btn btn-amber" href={u('reserve/')}>空き状況を見る・予約する</a>
+        <a class="btn btn-line-light" href={u('stay/')}>サイトを選ぶ</a>
+      </div>
+    </div>
+    <ul class="hero-facts wrap">
+      <li><b>全52区画</b>区画番号を指定して予約</li>
+      <li><b>IN 13:00 / OUT 11:00</b>アーリーIN・レイトOUTあり</li>
+      <li><b>手ぶらでOK</b>レンタル・グランピングあり</li>
+    </ul>
+  </section>
+
+  <section class="news-strip">
+    <div class="wrap news-inner">
+      <h2 class="news-title">お知らせ</h2>
+      <ul class="news-list">
+        {NEWS.slice(0, 3).map((n) => (
+          <li><time datetime={n.date}>{fmt(n.date)}</time><span class="badge">{n.tag}</span><a href={u(`news/${n.slug}/`)}>{n.title}</a></li>
+        ))}
+      </ul>
+      <a class="news-more" href={u('news/')}>一覧を見る</a>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap split">
+      <div>
+        <p class="eyebrow">Concept</p>
+        <h2 class="concept-title">なにもしない時間を、<br>いちばんの贅沢に。</h2>
+        <p>カラマツの森と澄んだ湖に囲まれた、全52区画のキャンプ場です。区画のあいだには木々を残し、となりのサイトとの距離をたっぷりとっています。</p>
+        <p>朝は湖面に立ちのぼる霧を、夜は天の川を。はじめての方もベテランの方も、思い思いの過ごし方で楽しんでください。</p>
+        <a class="btn btn-line" href={u('about/')}>はじめての方へ</a>
+      </div>
+      <Photo name="activity-stars" alt="湖畔から見上げる天の川" ratio="4 / 3" />
+    </div>
+  </section>
+
+  <section class="section bg-cream">
+    <div class="wrap">
+      <p class="eyebrow center">Stay</p>
+      <h2 class="title center">泊まる</h2>
+      <p class="title-lead center">湖のほとり、森の中、芝生の広場、手ぶらのグランピング。過ごし方にあわせて選べる4つのエリア。</p>
+      <div class="grid-4">
+        {SITE_TYPES.map((s) => <SiteCard site={s} />)}
+      </div>
+      <div class="more"><a class="btn btn-line" href={u('stay/')}>サイト一覧・場内マップ</a></div>
+    </div>
+  </section>
+
+  <section class="section bg-night">
+    <div class="wrap">
+      <p class="eyebrow center">Activity</p>
+      <h2 class="title center">湖と森で、あそぶ。</h2>
+      <div class="grid-3">
+        <a class="card act-card" href={u('activity/')}><Photo name="activity-canoe" alt="朝霧の湖をカヌーで進む" /><div class="card-body"><h3>カヌー・SUP体験</h3><p>ガイド付きで、はじめてでも安心。</p></div></a>
+        <a class="card act-card" href={u('activity/')}><Photo name="activity-fire" alt="焚き火台で燃える薪" /><div class="card-body"><h3>焚き火とBBQ</h3><p>地元の野菜とジビエのBBQセットも。</p></div></a>
+        <a class="card act-card" href={u('activity/')}><Photo name="activity-stars" alt="満天の星空" /><div class="card-body"><h3>星空観察</h3><p>週末はスタッフによる星空ガイド。</p></div></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <p class="eyebrow center">How to book</p>
+      <h2 class="title center">ご予約の流れ</h2>
+      <ol class="flow">
+        <li><b>会員登録（無料）</b>メールアドレスで1分。登録すると24時間オンラインで予約できます。</li>
+        <li><b>日程と区画を選ぶ</b>空き状況カレンダーから日付を選び、区画番号を指定します。</li>
+        <li><b>人数・レンタルを入力</b>レンタル品や食材セットも一緒に予約できます。</li>
+        <li><b>予約確定</b>予約番号が発行されます。変更・キャンセルはマイページから。</li>
+      </ol>
+      <div class="btn-row center">
+        <a class="btn btn-amber" href={u('reserve/')}>空き状況を見る</a>
+        <a class="btn btn-line" href={u('member/register/')}>会員登録（無料）</a>
+        <a class="btn btn-text" href={u('reservation/')}>ご予約の方法を詳しく</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-sm bg-cream">
+    <div class="wrap grid-3 links3">
+      <a class="card link-card" href={u('guide/')}><div class="card-body"><p class="eyebrow">Guide</p><h3>ご利用案内・料金</h3><p>料金表、チェックイン、場内ルール、キャンセル規定</p><span class="card-link">詳しく見る →</span></div></a>
+      <a class="card link-card" href={u('access/')}><div class="card-body"><p class="eyebrow">Access</p><h3>アクセス</h3><p>〇〇ICから約25分。駅からの送迎バスもあります。</p><span class="card-link">詳しく見る →</span></div></a>
+      <a class="card link-card" href={u('faq/')}><div class="card-body"><p class="eyebrow">FAQ</p><h3>よくある質問</h3><p>雨の日のキャンセル、ペット、お風呂など</p><span class="card-link">詳しく見る →</span></div></a>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .hero { position: relative; overflow: hidden; color: var(--white); background: var(--night); }
+  .hero-bg { position: absolute; inset: 0; }
+  .hero-bg svg, .hero-bg :global(.photo) { width: 100%; height: 100%; }
+  .hero-bg :global(.photo)::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(8, 16, 26, .7), rgba(8, 16, 26, .15)); }
+  .stars circle { animation: twinkle 3s ease-in-out infinite alternate; }
+  .stars circle:nth-child(3n) { animation-delay: -1s; }
+  .stars circle:nth-child(3n+1) { animation-delay: -2s; }
+  @keyframes twinkle { from { opacity: .3; } to { opacity: 1; } }
+  .hero-inner { position: relative; padding: 104px 20px 64px; }
+  .hero-sub { margin: 0 0 14px; font-weight: 700; letter-spacing: .1em; color: var(--amber); }
+  .hero h1 { margin: 0 0 22px; font-size: clamp(2.3rem, 6.2vw, 4.2rem); font-weight: 900; letter-spacing: .06em; line-height: 1.35; text-shadow: 0 2px 20px rgba(0, 0, 0, .4); }
+  .hero-lead { margin: 0 0 30px; color: #dfe4ec; text-shadow: 0 1px 8px rgba(0, 0, 0, .5); }
+  .hero-facts { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; margin: 0 auto 40px; padding: 0; list-style: none; font-size: .85rem; color: #c9d2de; }
+  .hero-facts li { padding: 14px 20px; background: rgba(13, 27, 46, .65); backdrop-filter: blur(4px); }
+  .hero-facts li:first-child { border-radius: var(--radius) 0 0 var(--radius); }
+  .hero-facts li:last-child { border-radius: 0 var(--radius) var(--radius) 0; }
+  .hero-facts b { display: block; font-size: 1.05rem; color: var(--white); }
+
+  .news-strip { color: #e9efe6; background: var(--forest); }
+  .news-inner { display: grid; grid-template-columns: 120px 1fr auto; gap: 20px; align-items: start; padding-top: 20px; padding-bottom: 20px; }
+  .news-title { margin: 0; font-size: 1rem; color: var(--amber); }
+  .news-list { margin: 0; padding: 0; list-style: none; font-size: .9rem; }
+  .news-list li { padding: 3px 0; }
+  .news-list time { margin-right: 12px; font-family: "Josefin Sans", sans-serif; color: #b7c6b9; }
+  .news-list .badge { margin-right: 10px; }
+  .news-list a, .news-more { color: #e9efe6; }
+  .news-more { font-size: .85rem; white-space: nowrap; }
+
+  .concept-title { margin: 0 0 16px; font-size: clamp(1.6rem, 3.4vw, 2.4rem); font-weight: 900; color: var(--forest); }
+  .act-card :global(.card-body) h3 { color: var(--forest); }
+
+  .flow { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin: 0 0 32px; padding: 0; list-style: none; counter-reset: f; }
+  .flow li { position: relative; padding: 52px 20px 20px; font-size: .9rem; color: var(--muted); background: var(--white); border-radius: var(--radius); box-shadow: var(--shadow); counter-increment: f; }
+  .flow li::before { content: "0" counter(f); position: absolute; top: 14px; left: 20px; font-family: "Josefin Sans", sans-serif; font-size: 1.5rem; font-weight: 700; color: var(--amber); }
+  .flow b { display: block; margin-bottom: 4px; font-size: 1.05rem; color: var(--forest); }
+  .link-card .eyebrow { margin-bottom: 0; }
+
+  @media (max-width: 1040px) { .flow { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 760px) {
+    .hero-inner { padding: 64px 16px 32px; }
+    .hero-facts { grid-template-columns: 1fr; margin-bottom: 24px; }
+    .hero-facts li:first-child { border-radius: var(--radius) var(--radius) 0 0; }
+    .hero-facts li:last-child { border-radius: 0 0 var(--radius) var(--radius); }
+    .news-inner { grid-template-columns: 1fr; gap: 6px; }
+    .news-list time { display: block; }
+    .flow { grid-template-columns: 1fr; }
+  }
+</style>

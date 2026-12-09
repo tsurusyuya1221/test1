@@ -1,0 +1,99 @@
+---
+import Base from '../../layouts/Base.astro';
+import Breadcrumb from '../../components/Breadcrumb.astro';
+import Steps from '../../components/Steps.astro';
+import { u } from '../../lib/url.js';
+---
+<Base title="パスワードの再設定" description="パスワードを忘れた方は、登録メールアドレスから再設定できます。" hideCta>
+  <Breadcrumb items={[{ label: 'ログイン', href: 'member/login/' }, { label: 'パスワードの再設定' }]} />
+  <section class="section">
+    <div class="wrap-narrow">
+      <h1 class="title center">パスワードの再設定</h1>
+      <Steps steps={['メールアドレス', '新しいパスワード', '完了']} current={1} />
+
+      <div data-view="email">
+        <form class="panel form" id="email-form" novalidate>
+          <h2 class="panel-title">登録メールアドレスを入力</h2>
+          <p>ご登録のメールアドレスに、再設定用の確認コードをお送りします。</p>
+          <div class="field">
+            <label for="email">メールアドレス<span class="req">必須</span></label>
+            <input class="input" id="email" type="email" autocomplete="email" inputmode="email" required>
+          </div>
+          <button class="btn btn-amber btn-block" type="submit">確認コードを送る</button>
+        </form>
+      </div>
+
+      <div data-view="code" hidden>
+        <form class="panel form" id="reset-form" novalidate>
+          <h2 class="panel-title">新しいパスワードを設定</h2>
+          <p><b id="sent-email"></b> が登録されている場合、確認コードを送信しました。</p>
+          <div class="demo-note" id="demo-box"></div>
+          <div class="field">
+            <label for="code">確認コード<span class="req">必須</span></label>
+            <input class="input code-input" id="code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required>
+          </div>
+          <div class="field">
+            <label for="password">新しいパスワード<span class="req">必須</span></label>
+            <div class="pw-wrap"><input class="input" id="password" type="password" autocomplete="new-password" required><button class="pw-toggle" type="button" data-pw-toggle="password" aria-pressed="false">表示</button></div>
+            <p class="hint">8文字以上・英字と数字を両方含める</p>
+          </div>
+          <p class="alert alert-error" id="reset-error" role="alert"></p>
+          <button class="btn btn-amber btn-block" type="submit">パスワードを変更する</button>
+          <p class="center"><button class="btn-text" type="button" id="retry">メールアドレスを入力し直す</button></p>
+        </form>
+      </div>
+
+      <div data-view="done" hidden>
+        <div class="panel center">
+          <h2 class="panel-title">パスワードを変更しました</h2>
+          <p>新しいパスワードでログインしてください。</p>
+          <a class="btn btn-amber" href={u('member/login/')}>ログインへ</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  import { requestReset, resetPassword, validatePassword } from '../../scripts/store.js';
+  import { $, esc, validate, R, bindPasswordToggles, showView, busy } from '../../scripts/ui.js';
+
+  bindPasswordToggles();
+  const emailForm = $('#email-form');
+  emailForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!validate(emailForm, { email: R.email })) return;
+    const btn = emailForm.querySelector('[type=submit]');
+    busy(btn, true, '送信中…');
+    const r = await requestReset($('#email').value);
+    busy(btn, false);
+    $('#sent-email').textContent = r.email;
+    // 実運用では「登録の有無」を画面で明かさない。デモなのでコードの有無だけ案内する
+    $('#demo-box').innerHTML = r.code
+      ? `<b>デモ用：メールの代わりにここに表示しています</b>確認コード <span class="demo-code">${esc(r.code)}</span>`
+      : '<b>デモ用のお知らせ</b>このメールアドレスは登録されていないため、コードは発行されていません。';
+    showView('code');
+  });
+
+  const resetForm = $('#reset-form');
+  resetForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    $('#reset-error').textContent = '';
+    const rules = {
+      code: (v) => (/^\d{6}$/.test(v) ? '' : '6桁の確認コードを入力してください。'),
+      password: (v) => (!v ? '新しいパスワードを入力してください。' : validatePassword(v)),
+    };
+    if (!validate(resetForm, rules)) return;
+    const btn = resetForm.querySelector('[type=submit]');
+    busy(btn, true, '変更中…');
+    try {
+      await resetPassword($('#code').value, $('#password').value);
+      showView('done');
+    } catch (err) {
+      $('#reset-error').textContent = err.message;
+    } finally {
+      busy(btn, false);
+    }
+  });
+  $('#retry').addEventListener('click', () => showView('email'));
+</script>

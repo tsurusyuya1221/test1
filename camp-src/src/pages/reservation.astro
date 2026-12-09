@@ -1,0 +1,65 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import Breadcrumb from '../components/Breadcrumb.astro';
+import { CAMP } from '../data/camp.js';
+import { u } from '../lib/url.js';
+
+// 受付開始日の例（ビルド時点から先3か月分）
+const pad = (n) => String(n).padStart(2, '0');
+const W = ['日', '月', '火', '水', '木', '金', '土'];
+const f = (d) => `${d.getFullYear()}/${d.getMonth() + 1}/${d.getDate()}（${W[d.getDay()]}）`;
+const base = new Date();
+const examples = [1, 2, 3, 4].map((m) => {
+  const stay = new Date(base.getFullYear(), base.getMonth() + m, 15);
+  const open = new Date(stay.getFullYear(), stay.getMonth() - CAMP.bookingMonthsAhead, 15);
+  return { stay: f(stay), open: f(open) + ' 0:00' };
+});
+---
+<Base title="ご予約の方法" description="オンライン予約の流れ（会員登録から予約確定まで）、受付開始日、予約の変更・キャンセル方法。">
+  <PageHead en="Reservation" title="ご予約の方法" lead="オンライン予約は24時間受付。ご利用日の3か月前の同日0時から予約できます。" photo="site-d" />
+  <Breadcrumb items={[{ label: 'ご予約の方法' }]} />
+
+  <section class="section">
+    <div class="wrap-narrow">
+      <div class="alert alert-warn"><p>キャンプサイトのご予約は、<b>車両1台につき1予約</b>が必要です。連休や夏休みは受付開始直後に満員になることがあります。会員登録は事前にお済ませください。</p></div>
+
+      <h2 class="h2">オンライン予約の流れ</h2>
+      <ol class="how">
+        <li><b>会員登録（無料）</b>メールアドレス・お名前・電話番号を登録し、メールに届く確認コードを入力して完了です。<a href={u('member/register/')}>会員登録はこちら</a></li>
+        <li><b>空き状況を見る</b>サイトの種類を選び、カレンダーで空き状況（○△×）を確認してチェックイン日と泊数を選びます。</li>
+        <li><b>区画を選ぶ</b>空いている区画の中から、区画番号を指定します。</li>
+        <li><b>人数・オプションを入力</b>人数、車のナンバー、到着予定時刻、レンタル品や食材セットを入力します。</li>
+        <li><b>内容の確認・予約確定</b>料金とキャンセル規定を確認して確定します。予約番号が発行され、確認メールが届きます。</li>
+        <li><b>当日</b>管理棟で予約番号をお伝えください。お支払いはチェックイン時に現地で承ります。</li>
+      </ol>
+
+      <h2 class="h2">受付開始日</h2>
+      <p>ご利用日の<b>3か月前の同日 0:00</b> から受付を開始します。</p>
+      <div class="table-scroll">
+        <table class="table">
+          <thead><tr><th scope="col">ご利用日（例）</th><th scope="col">受付開始</th></tr></thead>
+          <tbody>{examples.map((e) => <tr><td>{e.stay}</td><td>{e.open}</td></tr>)}</tbody>
+        </table>
+      </div>
+
+      <h2 class="h2">予約の変更・キャンセル</h2>
+      <p>人数やオプションの変更、キャンセルは<a href={u('mypage/')}>マイページ</a>から行えます。日程やサイトを変更する場合は、一度キャンセルのうえ改めてご予約ください。キャンセル料は<a href={u('guide/#cancel')}>キャンセル規定</a>をご確認ください。</p>
+
+      <h2 class="h2">お電話でのご予約</h2>
+      <p>{CAMP.tel}（{CAMP.telHours}）<br>会員登録をされていない方、6区画を超える団体のご予約はお電話またはお問い合わせフォームで承ります。</p>
+
+      <div class="btn-row center cta">
+        <a class="btn btn-amber" href={u('reserve/')}>空き状況を見る</a>
+        <a class="btn btn-line" href={u('member/register/')}>会員登録（無料）</a>
+      </div>
+    </div>
+  </section>
+</Base>
+<style>
+  .how { margin: 0; padding: 0; list-style: none; counter-reset: h; }
+  .how li { position: relative; padding: 16px 0 16px 56px; color: var(--muted); border-bottom: 1px solid var(--line); counter-increment: h; }
+  .how li::before { content: counter(h); position: absolute; left: 0; top: 16px; display: grid; place-items: center; width: 36px; height: 36px; font-family: "Josefin Sans", sans-serif; font-weight: 700; color: var(--white); background: var(--forest); border-radius: 50%; }
+  .how b { display: block; color: var(--forest); font-size: 1.05rem; }
+  .cta { margin-top: 40px; }
+</style>

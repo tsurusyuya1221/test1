@@ -1,0 +1,17 @@
+---
+import Base from '../layouts/Base.astro';
+import { u } from '../lib/url.js';
+---
+<Base title="ページが見つかりません">
+  <section class="section">
+    <div class="wrap-narrow center">
+      <p class="eyebrow">404 Not Found</p>
+      <h1 class="title">お探しのページが見つかりません</h1>
+      <p class="muted">ページが移動したか、URLが間違っている可能性があります。</p>
+      <div class="btn-row center">
+        <a class="btn btn-green" href={u('')}>トップへ戻る</a>
+        <a class="btn btn-line" href={u('reserve/')}>空き状況・予約</a>
+      </div>
+    </div>
+  </section>
+</Base>

@@ -1,0 +1,78 @@
+---
+import Base from '../../layouts/Base.astro';
+import Breadcrumb from '../../components/Breadcrumb.astro';
+import { u } from '../../lib/url.js';
+---
+<Base title="ログイン" description="会員の方はこちらからログインしてください。" hideCta>
+  <Breadcrumb items={[{ label: 'ログイン' }]} />
+  <section class="section">
+    <div class="wrap-narrow login-wrap">
+      <h1 class="title center">ログイン</h1>
+      <p class="alert alert-info" id="login-reason" hidden>ご予約にはログインが必要です。会員でない方は、先に会員登録（無料）をお願いします。</p>
+      <div class="login-grid">
+        <form class="panel form" id="login-form" novalidate>
+          <h2 class="panel-title">会員の方</h2>
+          <div class="field">
+            <label for="email">メールアドレス</label>
+            <input class="input" id="email" type="email" autocomplete="username" inputmode="email" required>
+          </div>
+          <div class="field">
+            <label for="password">パスワード</label>
+            <div class="pw-wrap"><input class="input" id="password" type="password" autocomplete="current-password" required><button class="pw-toggle" type="button" data-pw-toggle="password" aria-pressed="false">表示</button></div>
+          </div>
+          <p class="alert alert-error" id="login-error" role="alert"></p>
+          <button class="btn btn-amber btn-block" type="submit">ログイン</button>
+          <p class="center"><a href={u('member/reset/')}>パスワードを忘れた方</a></p>
+        </form>
+        <div class="panel">
+          <h2 class="panel-title">はじめての方</h2>
+          <p>会員登録（無料）をすると、次のことができます。</p>
+          <ul class="check-list">
+            <li>24時間いつでもオンライン予約</li>
+            <li>予約内容の確認・キャンセル</li>
+            <li>次回からお名前・連絡先の入力を省略</li>
+          </ul>
+          <a class="btn btn-line btn-block" id="to-register" href={u('member/register/')}>会員登録する（無料）</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  import { login } from '../../scripts/store.js';
+  import { $, validate, R, bindPasswordToggles, busy, safeNext, param } from '../../scripts/ui.js';
+  import { u } from '../../lib/url.js';
+
+  bindPasswordToggles();
+  const next = param('next');
+  if (next) {
+    if (next.includes('/reserve/')) $('#login-reason').hidden = false;
+    $('#to-register').href = u('member/register/') + '?next=' + encodeURIComponent(next);
+  }
+  const form = $('#login-form');
+  const rules = { email: R.email, password: R.required('パスワード') };
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    $('#login-error').textContent = '';
+    if (!validate(form, rules)) return;
+    const btn = form.querySelector('[type=submit]');
+    busy(btn, true, 'ログイン中…');
+    try {
+      await login($('#email').value, $('#password').value);
+      location.href = safeNext('mypage/');
+    } catch (err) {
+      $('#login-error').textContent = err.message;
+      busy(btn, false);
+    }
+  });
+</script>
+<style>
+  .login-wrap { max-width: 980px; }
+  .login-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: start; margin-top: 16px; }
+  .login-grid .panel + .panel { margin-top: 0; }
+  .check-list { padding-left: 1.2em; margin: 0 0 20px; }
+  .check-list li { margin-bottom: 4px; }
+  #login-reason { margin-bottom: 8px; }
+  @media (max-width: 760px) { .login-grid { grid-template-columns: 1fr; } }
+</style>

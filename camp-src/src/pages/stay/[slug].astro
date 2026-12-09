@@ -1,0 +1,91 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import Breadcrumb from '../../components/Breadcrumb.astro';
+import Photo from '../../components/Photo.astro';
+import { SITE_TYPES, ENTRY_FEE } from '../../data/camp.js';
+import { u } from '../../lib/url.js';
+
+export function getStaticPaths() {
+  return SITE_TYPES.map((site) => ({ params: { slug: site.slug }, props: { site } }));
+}
+const { site } = Astro.props;
+const others = SITE_TYPES.filter((s) => s.id !== site.id);
+const yen = (n) => n.toLocaleString('ja-JP') + '円';
+const unit = site.id === 'D' ? '棟' : '区画';
+---
+<Base title={site.name} description={`${site.name}（${site.size}）。${site.catch}`} current="stay/">
+  <PageHead en={`${site.id} Area`} title={site.name} lead={site.catch} photo={`site-${site.id.toLowerCase()}`} />
+  <Breadcrumb items={[{ label: '泊まる', href: 'stay/' }, { label: site.name }]} />
+
+  <section class="section">
+    <div class="wrap split detail-top">
+      <Photo name={`site-${site.id.toLowerCase()}`} alt={site.name} ratio="4 / 3" />
+      <div>
+        <p class="badge">{site.id}エリア・全{site.plots}{unit}</p>
+        <h2 class="detail-title">{site.name}</h2>
+        <p>{site.description}</p>
+        <ul class="feature-list">{site.features.map((f) => <li>{f}</li>)}</ul>
+        <div class="btn-row">
+          <a class="btn btn-amber" href={u(`reserve/?type=${site.id}`)}>このサイトの空き状況</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section bg-cream">
+    <div class="wrap grid-2">
+      <div class="panel">
+        <h2 class="panel-title">基本情報</h2>
+        <dl class="dl">
+          <dt>区画の広さ</dt><dd>{site.size}</dd>
+          <dt>区画番号</dt><dd>{site.id}-01〜{site.id}-{String(site.plots).padStart(2, '0')}</dd>
+          <dt>定員</dt><dd>1{unit}{site.capacity}名まで</dd>
+          <dt>電源</dt><dd>{site.power ? 'あり（1500Wまで）' : 'なし'}</dd>
+          <dt>車の乗り入れ</dt><dd>{site.car ? '1台まで可' : '不可（専用駐車場をご利用ください）'}</dd>
+          <dt>ペット</dt><dd>{site.pet ? 'B-17〜B-24のみ可' : '不可'}</dd>
+          <dt>近くの設備</dt><dd>{site.near}</dd>
+        </dl>
+      </div>
+      <div class="panel">
+        <h2 class="panel-title">料金（1泊・税込）</h2>
+        <table class="table">
+          <tbody>
+            <tr><th scope="row">平日</th><td class="num">{yen(site.weekday)}</td></tr>
+            <tr><th scope="row">土曜・祝前日</th><td class="num">{yen(site.holiday)}</td></tr>
+            {site.includedPeople ? (
+              <tr><th scope="row">追加人数（3名目から）</th><td class="num">大人 {yen(site.extra.adult)}<br>小学生 {yen(site.extra.child)}</td></tr>
+            ) : (
+              <tr><th scope="row">入場料（お一人様）</th><td class="num">大人 {yen(ENTRY_FEE.adult)}<br>小学生 {yen(ENTRY_FEE.child)}</td></tr>
+            )}
+          </tbody>
+        </table>
+        <h3 class="h3">ご利用上の注意</h3>
+        <ul class="note-list">{site.notes.map((n) => <li>{n}</li>)}</ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <h2 class="title center">ほかのサイトを見る</h2>
+      <div class="grid-3">
+        {others.map((s) => (
+          <a class="card" href={u(`stay/${s.slug}/`)}>
+            <Photo name={`site-${s.id.toLowerCase()}`} alt={s.name} ratio="16 / 9" />
+            <div class="card-body"><h3>{s.name}</h3><p>{s.catch}</p><span class="card-link">詳しく見る →</span></div>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+</Base>
+<style>
+  .detail-top { align-items: start; }
+  .detail-top :global(.photo) { border-radius: var(--radius); }
+  .detail-title { margin: 8px 0 12px; font-size: 1.7rem; color: var(--forest); }
+  .feature-list { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0 0 24px; padding: 0; list-style: none; }
+  .feature-list li { padding: 10px 12px 10px 36px; font-size: .9rem; font-weight: 700; background: var(--moss-pale); border-radius: 8px; position: relative; }
+  .feature-list li::before { content: "✓"; position: absolute; left: 14px; color: var(--moss); }
+  @media (max-width: 760px) { .feature-list { grid-template-columns: 1fr; } }
+</style>

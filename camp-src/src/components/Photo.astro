@@ -1,0 +1,18 @@
+---
+// 写真の枠。public/images/{name}.jpg（または .webp / .png）があれば写真を表示し、
+// なければ CSS で描いたイメージ図を表示する。画像を入れてビルドし直すだけで差し替わる。
+import fs from 'node:fs';
+import path from 'node:path';
+import { u } from '../lib/url.js';
+
+const { name, alt, ratio = '4 / 3', class: cls = '', eager = false } = Astro.props;
+const dir = path.join(process.cwd(), 'public', 'images');
+const file = ['webp', 'jpg', 'jpeg', 'png'].map((ext) => `${name}.${ext}`).find((f) => fs.existsSync(path.join(dir, f)));
+---
+<figure class={`photo ${cls}`} style={`aspect-ratio: ${ratio}`}>
+  {file ? (
+    <img src={u(`images/${file}`)} alt={alt} loading={eager ? 'eager' : 'lazy'} decoding="async" />
+  ) : (
+    <div class={`ph ph-${name}`} role="img" aria-label={`${alt}（イメージ図）`}></div>
+  )}
+</figure>

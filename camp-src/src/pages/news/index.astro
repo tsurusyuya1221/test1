@@ -1,0 +1,34 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import Breadcrumb from '../../components/Breadcrumb.astro';
+import { NEWS } from '../../data/camp.js';
+import { u } from '../../lib/url.js';
+---
+<Base title="お知らせ" description="営業・予約・イベントに関するお知らせ。">
+  <PageHead en="News" title="お知らせ" photo="activity-canoe" />
+  <Breadcrumb items={[{ label: 'お知らせ' }]} />
+  <section class="section">
+    <div class="wrap-narrow">
+      <ul class="news-index">
+        {NEWS.map((n) => (
+          <li>
+            <a href={u(`news/${n.slug}/`)}>
+              <span class="meta"><time datetime={n.date}>{n.date.replaceAll('-', '.')}</time><span class="badge">{n.tag}</span></span>
+              <span class="ttl">{n.title}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+</Base>
+<style>
+  .news-index { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
+  .news-index a { display: grid; grid-template-columns: 190px 1fr; gap: 12px; padding: 20px 8px; color: var(--text); text-decoration: none; border-bottom: 1px solid var(--line); }
+  .news-index a:hover .ttl { color: var(--moss); text-decoration: underline; }
+  .meta { display: flex; align-items: center; gap: 10px; }
+  .meta time { font-family: "Josefin Sans", sans-serif; color: var(--muted); }
+  .ttl { font-weight: 700; }
+  @media (max-width: 760px) { .news-index a { grid-template-columns: 1fr; gap: 4px; } }
+</style>

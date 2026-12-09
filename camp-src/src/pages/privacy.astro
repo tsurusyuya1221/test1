@@ -1,0 +1,38 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import Breadcrumb from '../components/Breadcrumb.astro';
+import { CAMP } from '../data/camp.js';
+import { u } from '../lib/url.js';
+---
+<Base title="プライバシーポリシー" description="お客さまの個人情報の取り扱いについて。">
+  <PageHead en="Privacy Policy" title="プライバシーポリシー" />
+  <Breadcrumb items={[{ label: 'プライバシーポリシー' }]} />
+  <section class="section">
+    <div class="wrap-narrow prose">
+      <div class="demo-note"><b>制作サンプルについて</b>このページは架空のキャンプ場のための文例です。このサイトに入力した情報はお使いのブラウザ内にのみ保存され、運営者を含む誰にも送信されません。</div>
+      <p>{CAMP.company}（以下「当社」）は、お客さまの個人情報を以下のとおり取り扱います。</p>
+      <h2 class="h2">1. 取得する情報</h2>
+      <p>会員登録・ご予約・お問い合わせの際に、お名前、ふりがな、メールアドレス、電話番号、住所、車両ナンバー、ご予約内容を取得します。</p>
+      <h2 class="h2">2. 利用目的</h2>
+      <ul>
+        <li>ご予約の受付・確認・変更、当日のご案内</li>
+        <li>お問い合わせへの回答</li>
+        <li>緊急時（災害・事故など）のご連絡</li>
+        <li>サービス改善のための統計（個人を特定しない形）</li>
+        <li>お客さまが希望された場合のみ、イベント等のご案内</li>
+      </ul>
+      <h2 class="h2">3. 第三者への提供</h2>
+      <p>法令に基づく場合を除き、ご本人の同意なく第三者に提供しません。ただし、予約システムやメール配信など業務の一部を外部に委託する場合は、委託先を適切に監督します。</p>
+      <h2 class="h2">4. 安全管理</h2>
+      <p>個人情報への不正アクセス・紛失・漏えいを防ぐため、通信の暗号化、アクセス権限の管理などの措置を講じます。パスワードは復元できない形式で保存します。</p>
+      <h2 class="h2">5. アクセス解析</h2>
+      <p>当サイトでは、利用状況の把握のためにアクセス解析ツールを使用する場合があります。Cookie により収集される情報に個人を特定するものは含まれません。</p>
+      <h2 class="h2">6. 開示・訂正・削除</h2>
+      <p>ご本人からの開示・訂正・利用停止・削除のご請求には、ご本人確認のうえ対応します。会員情報の変更・退会はマイページからも行えます。</p>
+      <h2 class="h2">7. お問い合わせ窓口</h2>
+      <p>{CAMP.company} 個人情報お問い合わせ窓口<br>TEL {CAMP.tel}（{CAMP.telHours}）／ <a href={u('contact/')}>お問い合わせフォーム</a></p>
+      <p class="muted small">制定日：2026年4月1日</p>
+    </div>
+  </section>
+</Base>

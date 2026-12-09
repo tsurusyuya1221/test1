@@ -1,0 +1,11 @@
+---
+// 手続きの進み具合（例：入力 → 確認 → 完了）
+const { steps = [], current = 1 } = Astro.props;
+---
+<ol class="steps" aria-label="手続きの進み具合">
+  {steps.map((s, i) => (
+    <li class={i + 1 < current ? 'is-done' : i + 1 === current ? 'is-current' : ''} aria-current={i + 1 === current ? 'step' : undefined}>
+      <span class="steps-num">{i + 1}</span><span class="steps-label">{s}</span>
+    </li>
+  ))}
+</ol>

@@ -1,0 +1,55 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import Breadcrumb from '../../components/Breadcrumb.astro';
+import SiteCard from '../../components/SiteCard.astro';
+import CampMap from '../../components/CampMap.astro';
+import { SITE_TYPES } from '../../data/camp.js';
+import { u } from '../../lib/url.js';
+const yen = (n) => n.toLocaleString('ja-JP') + '円';
+---
+<Base title="泊まる・サイト一覧" description="湖畔プレミアム、森のオート、芝生のテント、グランピングドーム。瑠璃ヶ森キャンプフィールドの4つのエリアと場内マップ。" current="stay/">
+  <PageHead en="Stay" title="泊まる" lead="全区画、区画番号を指定してご予約いただけます。過ごし方にあわせてエリアをお選びください。" photo="site-a" />
+  <Breadcrumb items={[{ label: '泊まる' }]} />
+
+  <section class="section">
+    <div class="wrap">
+      <div class="grid-4">{SITE_TYPES.map((s) => <SiteCard site={s} />)}</div>
+    </div>
+  </section>
+
+  <section class="section bg-cream" id="map">
+    <div class="wrap">
+      <p class="eyebrow center">Map</p>
+      <h2 class="title center">場内マップ</h2>
+      <p class="title-lead center">エリアを押すと、区画番号や近くの設備が表示されます。</p>
+      <CampMap />
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <p class="eyebrow center">Compare</p>
+      <h2 class="title center">サイトの比較</h2>
+      <div class="table-scroll">
+        <table class="table compare">
+          <thead><tr><th scope="col">サイト</th><th scope="col">広さ</th><th scope="col">電源</th><th scope="col">車</th><th scope="col">ペット</th><th scope="col">定員</th><th scope="col">平日</th><th scope="col">土曜・祝前日</th></tr></thead>
+          <tbody>
+            {SITE_TYPES.map((s) => (
+              <tr>
+                <th scope="row"><a href={u(`stay/${s.slug}/`)}><span class={`dot dot-${s.color}`}></span>{s.id} {s.short}</a></th>
+                <td>{s.size}</td><td>{s.power ? '○' : '−'}</td><td>{s.car ? '乗入可' : '不可'}</td><td>{s.pet ? '一部可' : '−'}</td>
+                <td>{s.capacity}名</td><td class="num">{yen(s.weekday)}</td><td class="num">{yen(s.holiday)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="small muted">※ 区画料金とは別に入場料（大人1,000円・小学生500円）がかかります。グランピングは2名分の入場料込みです。詳しくは<a href={u('guide/')}>ご利用案内・料金</a>をご覧ください。</p>
+    </div>
+  </section>
+</Base>
+<style>
+  .compare { min-width: 760px; }
+  .compare th a { text-decoration: none; font-weight: 700; color: var(--forest); }
+</style>

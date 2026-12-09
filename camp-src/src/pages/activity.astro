@@ -1,0 +1,67 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import Breadcrumb from '../components/Breadcrumb.astro';
+import Photo from '../components/Photo.astro';
+import { NEWS } from '../data/camp.js';
+import { u } from '../lib/url.js';
+const events = NEWS.filter((n) => n.tag === 'イベント' || n.tag === 'アクティビティ');
+---
+<Base title="あそぶ・イベント" description="カヌー・SUP体験、焚き火とBBQ、星空観察、季節のイベント。" current="activity/">
+  <PageHead en="Activity" title="あそぶ・イベント" lead="湖と森を舞台に、季節ごとの楽しみ方をご用意しています。" photo="activity-canoe" />
+  <Breadcrumb items={[{ label: 'あそぶ・イベント' }]} />
+
+  <section class="section">
+    <div class="wrap act-list">
+      <article class="split act">
+        <Photo name="activity-canoe" alt="朝霧の湖をカヌーで進む2人" ratio="4 / 3" />
+        <div>
+          <p class="badge">4月下旬〜10月</p>
+          <h2 class="act-title">カヌー・SUP体験</h2>
+          <p>波の穏やかな瑠璃湖を、ガイドと一緒にパドルでゆっくりと。朝の部では、湖面に立ちのぼる霧の中を進めます。</p>
+          <dl class="dl small">
+            <dt>時間</dt><dd>朝の部 7:00〜 ／ 午後の部 15:00〜（各60分）</dd>
+            <dt>料金</dt><dd>大人 3,500円 ／ 小学生 2,500円（ライフジャケット込み）</dd>
+            <dt>対象</dt><dd>小学1年生以上（小学生は保護者同乗）</dd>
+          </dl>
+        </div>
+      </article>
+      <article class="split act">
+        <Photo name="activity-fire" alt="焚き火台で燃える薪と鉄鍋" ratio="4 / 3" />
+        <div>
+          <p class="badge">通年</p>
+          <h2 class="act-title">焚き火とBBQ</h2>
+          <p>すべての区画で焚き火ができます（焚き火台をご使用ください）。売店では薪や炭のほか、地元の野菜やジビエのBBQセットを販売しています。</p>
+          <a href={u('facility/')}>レンタル・食材セットを見る →</a>
+        </div>
+      </article>
+      <article class="split act">
+        <Photo name="activity-stars" alt="湖の上に広がる天の川" ratio="4 / 3" />
+        <div>
+          <p class="badge">通年・週末</p>
+          <h2 class="act-title">星空観察</h2>
+          <p>街あかりが届かない瑠璃ヶ森では、晴れた夜に天の川を肉眼で見ることができます。土曜の夜はスタッフによる星空ガイドを開催（宿泊者無料・21:00〜）。</p>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section class="section bg-cream">
+    <div class="wrap-narrow">
+      <h2 class="title center">イベント・アクティビティのお知らせ</h2>
+      <ul class="event-list">
+        {events.map((n) => <li><time>{n.date.replaceAll('-', '.')}</time><a href={u(`news/${n.slug}/`)}>{n.title}</a></li>)}
+      </ul>
+    </div>
+  </section>
+</Base>
+<style>
+  .act-list { display: grid; gap: 64px; }
+  .act :global(.photo) { border-radius: var(--radius); }
+  .act:nth-child(even) > :global(.photo) { order: 2; }
+  .act-title { margin: 8px 0 10px; font-size: 1.5rem; color: var(--forest); }
+  .event-list { margin: 0; padding: 0; list-style: none; }
+  .event-list li { display: grid; grid-template-columns: 100px 1fr; gap: 12px; padding: 14px 4px; border-bottom: 1px solid var(--line); }
+  .event-list time { font-family: "Josefin Sans", sans-serif; color: var(--muted); }
+  @media (max-width: 760px) { .act:nth-child(even) > :global(.photo) { order: 0; } .event-list li { grid-template-columns: 1fr; gap: 0; } }
+</style>

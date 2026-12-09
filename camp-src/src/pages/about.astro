@@ -1,0 +1,59 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import Breadcrumb from '../components/Breadcrumb.astro';
+import Photo from '../components/Photo.astro';
+import { u } from '../lib/url.js';
+---
+<Base title="はじめての方へ" description="瑠璃ヶ森キャンプフィールドのコンセプトと、はじめてのキャンプでも安心のサポート、1泊2日の過ごし方。" current="about/">
+  <PageHead en="About" title="はじめての方へ" lead="キャンプがはじめての方も、道具を持っていない方も。安心して過ごせる準備をしています。" photo="activity-stars" />
+  <Breadcrumb items={[{ label: 'はじめての方へ' }]} />
+
+  <section class="section">
+    <div class="wrap split">
+      <div class="prose">
+        <p class="eyebrow">Concept</p>
+        <h2 class="title">なにもしない時間を、<br>いちばんの贅沢に。</h2>
+        <p>瑠璃ヶ森キャンプフィールドは、標高1,000mの湖のほとりにあるキャンプ場です（架空）。カラマツの森を切りひらきすぎないように区画をつくり、となりのサイトとのあいだに木々を残しています。</p>
+        <p>私たちが大切にしているのは「自然の中で、なにもしない時間」。スマートフォンを置いて、焚き火の音と星空だけの夜を過ごしてほしいと考えています。</p>
+      </div>
+      <Photo name="activity-fire" alt="焚き火のある夜のキャンプサイト" ratio="4 / 3" />
+    </div>
+  </section>
+
+  <section class="section bg-cream">
+    <div class="wrap">
+      <p class="eyebrow center">Support</p>
+      <h2 class="title center">はじめてでも安心のサポート</h2>
+      <div class="grid-3">
+        <div class="panel"><h3 class="h3">テント設営のお手伝い</h3><p class="muted">スタッフが設営をお手伝いします（無料・予約時の備考欄でお知らせください）。</p></div>
+        <div class="panel"><h3 class="h3">手ぶらでOKのレンタル</h3><p class="muted">テント・タープ・焚き火台・寝袋まで。食材セットも予約できます。</p><a href={u('facility/')}>レンタル一覧へ</a></div>
+        <div class="panel"><h3 class="h3">道具なしならグランピング</h3><p class="muted">ベッド・エアコン付きのドームテント。夕食BBQと朝食付きです。</p><a href={u('stay/glamping/')}>グランピングを見る</a></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap-narrow">
+      <p class="eyebrow center">Model plan</p>
+      <h2 class="title center">1泊2日の過ごし方</h2>
+      <ol class="timeline">
+        <li><time>13:00</time><b>チェックイン・設営</b>管理棟で受付。区画まで車でご案内します。</li>
+        <li><time>15:00</time><b>湖でカヌー体験</b>ガイド付きなので、はじめてでも安心（4月下旬〜10月）。</li>
+        <li><time>17:30</time><b>焚き火とBBQ</b>売店の地元野菜とジビエで、焚き火料理を。</li>
+        <li><time>21:00</time><b>星空観察</b>晴れた夜は天の川が肉眼で見えます。</li>
+        <li><time>6:00</time><b>朝霧の湖畔さんぽ</b>早起きした人だけが見られる景色。</li>
+        <li><time>11:00</time><b>チェックアウト</b>レイトチェックアウト（〜15:00）も可能です。</li>
+      </ol>
+      <div class="btn-row center"><a class="btn btn-amber" href={u('reserve/')}>空き状況を見る</a></div>
+    </div>
+  </section>
+</Base>
+<style>
+  .timeline { position: relative; margin: 0 0 32px; padding: 0; list-style: none; }
+  .timeline::before { content: ""; position: absolute; top: 12px; bottom: 12px; left: 72px; width: 2px; background: var(--line); }
+  .timeline li { position: relative; display: grid; grid-template-columns: 56px 1fr; column-gap: 40px; padding: 12px 0; color: var(--muted); }
+  .timeline li::before { content: ""; position: absolute; left: 66px; top: 22px; width: 14px; height: 14px; border-radius: 50%; background: var(--amber); }
+  .timeline time { grid-row: span 2; font-family: "Josefin Sans", sans-serif; font-size: 1.2rem; color: var(--moss); }
+  .timeline b { color: var(--forest); font-size: 1.05rem; }
+</style>
