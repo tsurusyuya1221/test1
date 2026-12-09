@@ -1,0 +1,98 @@
+---
+import Base from '../../layouts/Base.astro';
+import Breadcrumb from '../../components/Breadcrumb.astro';
+import Steps from '../../components/Steps.astro';
+import { CANCEL_POLICY, CAMP } from '../../data/camp.js';
+import { u } from '../../lib/url.js';
+---
+<Base title="予約内容の確認｜ご予約" description="予約内容をご確認のうえ、予約を確定してください。" hideCta>
+  <Breadcrumb items={[{ label: '空き状況・ご予約', href: 'reserve/' }, { label: '内容の確認' }]} />
+  <section class="section">
+    <div class="wrap-narrow">
+      <h1 class="title">予約内容の確認</h1>
+      <Steps steps={['日程・区画', 'お客さま情報', '内容の確認', '予約完了']} current={3} />
+      <p class="alert alert-warn">まだ予約は確定していません。内容をご確認のうえ、いちばん下の「予約を確定する」を押してください。</p>
+
+      <div class="panel">
+        <h2 class="panel-title">ご予約内容</h2>
+        <dl class="confirm-list" id="res-list"></dl>
+      </div>
+
+      <div class="panel">
+        <h2 class="panel-title">料金（当日受付でお支払い）</h2>
+        <ul class="summary-list" id="price-list"></ul>
+        <p class="summary-total"><span>合計（税込）</span><output id="price-total"></output></p>
+      </div>
+
+      <div class="panel">
+        <h2 class="panel-title">キャンセル料</h2>
+        <div class="table-scroll">
+          <table class="table">
+            <thead><tr><th scope="col">キャンセルの時期</th><th scope="col">キャンセル料</th></tr></thead>
+            <tbody>
+              {CANCEL_POLICY.map((c) => <tr><th scope="row">{c.label}</th><td class="num">{c.rate ? `${c.rate}%` : '無料'}</td></tr>)}
+            </tbody>
+          </table>
+        </div>
+        <p class="hint">荒天による中止は無料です（<a href={u('guide/#cancel')} target="_blank" rel="noopener">ご利用ガイド</a>）。マイページからキャンセルできます。</p>
+        <label class="check agree"><input type="checkbox" id="agree"><span><a href={u('guide/#rules')} target="_blank" rel="noopener">場内ルール</a>・キャンセル規定を確認し、同意します<span class="req">必須</span></span></label>
+        <p class="alert alert-error" id="confirm-error" role="alert"></p>
+        <div class="btn-row form-btns">
+          <a class="btn btn-line" href={u('reserve/form/')}>入力内容を修正する</a>
+          <button class="btn btn-amber" type="button" id="do-reserve" disabled>予約を確定する</button>
+        </div>
+        <p class="hint">お電話でのお問い合わせ：{CAMP.tel}（{CAMP.telHours}）</p>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  import { OPTIONS, siteById } from '../../data/camp.js';
+  import { calcPrice, formatDate, yen } from '../../lib/booking.js';
+  import { getDraft, createReservation } from '../../scripts/store.js';
+  import { $, esc, requireLogin, busy } from '../../scripts/ui.js';
+  import { u } from '../../lib/url.js';
+
+  const me = requireLogin();
+  const draft = getDraft();
+  if (me && (!draft || !draft.plot || !draft.arrival)) location.replace(u(draft && draft.plot ? 'reserve/form/' : 'reserve/'));
+
+  if (me && draft && draft.arrival) {
+    const t = siteById(draft.type);
+    const opts = OPTIONS.filter((o) => (draft.options || {})[o.id] > 0).map((o) => `${o.name} ×${draft.options[o.id]}`);
+    const rows = [
+      ['サイト', `${t.name}　区画 ${draft.plot}`],
+      ['日程', `${formatDate(draft.checkin)}から ${draft.nights}泊`],
+      ['人数', `大人${draft.adults}名・小学生${draft.children}名・未就学児${draft.infants}名`],
+      ['到着予定', draft.arrival],
+      ['車のナンバー', t.car ? draft.car || '（未入力）' : '乗り入れ不可（駐車場を利用）'],
+      ['オプション', opts.join('\n') || 'なし'],
+      ['ご要望', draft.note || 'なし'],
+      ['代表者', `${me.name} 様（${me.tel}）`],
+    ];
+    $('#res-list').innerHTML = rows.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('');
+    const { lines, total } = calcPrice(draft);
+    $('#price-list').innerHTML = lines.map((l) => `<li><span>${esc(l.label)}</span><span>${yen(l.amount)}</span></li>`).join('');
+    $('#price-total').textContent = yen(total);
+
+    const btn = $('#do-reserve');
+    $('#agree').addEventListener('change', (e) => { btn.disabled = !e.target.checked; });
+    btn.addEventListener('click', async () => {
+      $('#confirm-error').textContent = '';
+      busy(btn, true, '予約しています…');
+      try {
+        const r = await createReservation(draft);
+        location.replace(u('reserve/complete/') + '?id=' + encodeURIComponent(r.id));
+      } catch (err) {
+        $('#confirm-error').innerHTML = esc(err.message) + ` <a href="${u('reserve/')}">日程・区画を選び直す</a>`;
+        busy(btn, false);
+      }
+    });
+  }
+</script>
+<style is:global>
+  .panel + .panel, .alert + .panel { margin-top: 24px; }
+  .agree { margin: 24px 0 8px; font-weight: 700; }
+  .form-btns { justify-content: space-between; margin: 16px 0; }
+</style>

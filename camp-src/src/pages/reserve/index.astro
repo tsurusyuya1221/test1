@@ -1,0 +1,189 @@
+---
+import Base from '../../layouts/Base.astro';
+import Breadcrumb from '../../components/Breadcrumb.astro';
+import Steps from '../../components/Steps.astro';
+import { SITE_TYPES, CAMP } from '../../data/camp.js';
+import { u } from '../../lib/url.js';
+const RESERVE_STEPS = ['日程・区画', 'お客さま情報', '内容の確認', '予約完了'];
+---
+<Base title="空き状況・ご予約" description="サイトの種類と日程を選んで、空いている区画をその場で予約できます。" hideCta>
+  <Breadcrumb items={[{ label: '空き状況・ご予約' }]} />
+  <section class="section">
+    <div class="wrap">
+      <h1 class="title">空き状況・ご予約</h1>
+      <Steps steps={RESERVE_STEPS} current={1} />
+      <div class="book-layout">
+        <div class="book-main">
+          <h2 class="h3">1. サイトの種類を選ぶ</h2>
+          <div class="type-tabs" role="group" aria-label="サイトの種類">
+            {SITE_TYPES.map((t) => (
+              <button type="button" data-type={t.id} aria-pressed="false">{t.short}<small>{t.weekday.toLocaleString()}円〜／{t.capacity}名まで</small></button>
+            ))}
+          </div>
+          <p class="hint" id="type-note"></p>
+
+          <h2 class="h3">2. チェックイン日を選ぶ</h2>
+          <div class="calendar" id="calendar">
+            <div class="cal-head">
+              <button class="cal-nav" type="button" id="cal-prev" aria-label="前の月">‹</button>
+              <p class="cal-title" id="cal-title" aria-live="polite"></p>
+              <button class="cal-nav" type="button" id="cal-next" aria-label="次の月">›</button>
+            </div>
+            <div class="cal-grid cal-week" aria-hidden="true"><span class="sun">日</span><span>月</span><span>火</span><span>水</span><span>木</span><span>金</span><span class="sat">土</span></div>
+            <div class="cal-grid" id="cal-days"></div>
+            <p class="cal-legend"><span><i class="st st-ok">○</i> 空きあり</span><span><i class="st st-few">△</i> 残りわずか</span><span><i class="st st-full">×</i> 満室</span><span><i class="st st-closed">休</i> 休業</span><span>予約は{CAMP.bookingMonthsAhead}か月先まで</span></p>
+          </div>
+
+          <h2 class="h3">3. 泊数を選ぶ</h2>
+          <div class="radio-cards nights" role="radiogroup" aria-label="泊数">
+            {Array.from({ length: CAMP.maxNights }, (_, i) => (
+              <label><input type="radio" name="nights" value={i + 1} checked={i === 0}>{i + 1}泊</label>
+            ))}
+          </div>
+
+          <h2 class="h3">4. 区画を選ぶ</h2>
+          <p class="hint">区画の場所は<a href={u('stay/')} target="_blank" rel="noopener">場内マップ</a>で確認できます。斜線の区画は選んだ日程で埋まっています。</p>
+          <div id="plot-area"><p class="empty">チェックイン日を選ぶと、空いている区画が表示されます。</p></div>
+        </div>
+
+        <aside class="summary" aria-labelledby="sum-title">
+          <h2 id="sum-title">選択中の内容</h2>
+          <ul class="summary-list" id="sum-list"></ul>
+          <p class="summary-total"><span>合計（税込）</span><output id="sum-total">—</output></p>
+          <p class="hint">※大人2名の場合の目安です。人数とオプションは次の画面で選べます。</p>
+          <p class="alert alert-error" id="sum-error" role="alert"></p>
+          <button class="btn btn-amber btn-block" type="button" id="to-form" disabled>この内容で次へ</button>
+          <p class="hint center">次の画面でログイン（会員登録）をお願いします。</p>
+        </aside>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  import { SITE_TYPES, CAMP } from '../../data/camp.js';
+  import { siteById, plotsOf } from '../../data/camp.js';
+  import { toISO, fromISO, addDays, today, lastBookableDate, dayStatus, freePlots, isPlotFree, calcPrice, formatDate, yen } from '../../lib/booking.js';
+  import { allReservationsSync, getDraft, saveDraft } from '../../scripts/store.js';
+  import { $, $$, esc, param } from '../../scripts/ui.js';
+  import { u } from '../../lib/url.js';
+
+  const saved = getDraft() || {};
+  const state = {
+    type: SITE_TYPES.some((t) => t.id === param('type')) ? param('type') : saved.type || 'B',
+    checkin: saved.checkin || null,
+    nights: Number(saved.nights || 1),
+    plot: saved.plot || null,
+  };
+  const reservations = allReservationsSync();
+  const first = new Date(today().getFullYear(), today().getMonth(), 1);
+  const last = lastBookableDate();
+  let month = state.checkin ? new Date(fromISO(state.checkin).getFullYear(), fromISO(state.checkin).getMonth(), 1) : first;
+
+  // 保存されていた日程がもう過去なら破棄
+  if (state.checkin && (fromISO(state.checkin) < today() || fromISO(state.checkin) > last)) { state.checkin = null; state.plot = null; }
+
+  function renderTabs() {
+    $$('.type-tabs button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.type === state.type)));
+    const t = siteById(state.type);
+    $('#type-note').innerHTML = `${esc(t.name)}：${esc(t.catch)} <a href="${u('stay/' + t.slug + '/')}" target="_blank" rel="noopener">詳しく見る</a>`;
+    $$('input[name=nights]').forEach((r) => { r.checked = Number(r.value) === state.nights; });
+  }
+
+  function renderCalendar() {
+    $('#cal-title').textContent = `${month.getFullYear()}年${month.getMonth() + 1}月`;
+    $('#cal-prev').disabled = month <= first;
+    $('#cal-next').disabled = new Date(month.getFullYear(), month.getMonth() + 1, 1) > last;
+    const startPad = month.getDay();
+    const days = new Date(month.getFullYear(), month.getMonth() + 1, 0).getDate();
+    const range = state.checkin ? Array.from({ length: state.nights }, (_, i) => toISO(addDays(fromISO(state.checkin), i))) : [];
+    let html = '<span></span>'.repeat(startPad);
+    for (let d = 1; d <= days; d++) {
+      const date = new Date(month.getFullYear(), month.getMonth(), d);
+      const iso = toISO(date);
+      const s = dayStatus(state.type, iso, reservations);
+      const dis = s.state === 'out' || s.state === 'closed' || s.state === 'full';
+      const cls = ['cal-day', iso === state.checkin ? 'is-selected' : range.includes(iso) ? 'is-range' : ''].join(' ');
+      const dow = date.getDay();
+      const label = `${month.getMonth() + 1}月${d}日 ${s.state === 'out' ? '予約対象外' : s.state === 'closed' ? '休業' : s.state === 'full' ? '満室' : `残り${s.left}区画`}`;
+      html += `<button type="button" class="${cls}" data-date="${iso}" ${dis ? 'disabled' : ''} aria-label="${label}" aria-pressed="${iso === state.checkin}"><span class="${dow === 0 ? 'sun' : dow === 6 ? 'sat' : ''}">${d}</span><i class="st st-${s.state}">${s.mark || '&nbsp;'}</i></button>`;
+    }
+    $('#cal-days').innerHTML = html;
+  }
+
+  function renderPlots() {
+    const area = $('#plot-area');
+    if (!state.checkin) return;
+    const free = freePlots(state.type, state.checkin, state.nights, reservations);
+    if (state.plot && !free.includes(state.plot)) state.plot = null;
+    if (!free.length) {
+      area.innerHTML = `<p class="alert alert-warn">${formatDate(state.checkin)}から${state.nights}泊で空いている区画がありません。泊数や日程、サイトの種類を変えてお試しください。</p>`;
+      return;
+    }
+    const t = siteById(state.type);
+    area.innerHTML = `<p class="hint">${formatDate(state.checkin)}から${state.nights}泊：<b>${free.length}</b>／${t.plots}区画が空いています</p><div class="plot-grid">` +
+      plotsOf(state.type).map((p) => {
+        const ok = free.includes(p);
+        const pet = t.petPlots && t.petPlots.includes(p);
+        return `<button type="button" class="plot" data-plot="${p}" ${ok ? '' : 'disabled'} aria-pressed="${p === state.plot}" aria-label="区画${p}${ok ? '' : '（予約済み）'}${pet ? '（ペット可）' : ''}">${p}<small>${ok ? (pet ? 'ペット可' : '空き') : '予約済'}</small></button>`;
+      }).join('') + '</div>';
+  }
+
+  function renderSummary() {
+    const t = siteById(state.type);
+    const rows = [['サイト', t.short], ['チェックイン', state.checkin ? formatDate(state.checkin) : '未選択'], ['泊数', state.nights + '泊'], ['区画', state.plot || '未選択']];
+    $('#sum-list').innerHTML = rows.map(([k, v]) => `<li><span>${k}</span><span>${esc(v)}</span></li>`).join('');
+    if (state.checkin) {
+      const { total } = calcPrice({ ...state, adults: 2, children: 0, options: {} });
+      $('#sum-total').textContent = yen(total);
+    } else $('#sum-total').textContent = '—';
+    $('#to-form').disabled = !(state.checkin && state.plot);
+  }
+
+  function renderAll() { renderTabs(); renderCalendar(); renderPlots(); renderSummary(); }
+
+  $('.type-tabs').addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    state.type = b.dataset.type; state.plot = null;
+    if (state.checkin && dayStatus(state.type, state.checkin, reservations).state !== 'ok' && dayStatus(state.type, state.checkin, reservations).state !== 'few') {
+      state.checkin = null;
+      $('#plot-area').innerHTML = '<p class="empty">この種類のサイトは選んでいた日が満室・休業のため、日付を選び直してください。</p>';
+    }
+    renderAll();
+  });
+  $('#cal-days').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-date]'); if (!b || b.disabled) return;
+    state.checkin = b.dataset.date; state.plot = null;
+    renderAll();
+    $('#plot-area').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  });
+  $('#cal-prev').addEventListener('click', () => { month = new Date(month.getFullYear(), month.getMonth() - 1, 1); renderCalendar(); });
+  $('#cal-next').addEventListener('click', () => { month = new Date(month.getFullYear(), month.getMonth() + 1, 1); renderCalendar(); });
+  $$('input[name=nights]').forEach((r) => r.addEventListener('change', () => {
+    state.nights = Number(r.value);
+    // 最終予約可能日を超える場合は泊数を戻す
+    if (state.checkin && addDays(fromISO(state.checkin), state.nights - 1) > last) {
+      $('#sum-error').textContent = `予約は${CAMP.bookingMonthsAhead}か月先までです。泊数を減らしてください。`;
+    } else $('#sum-error').textContent = '';
+    renderAll();
+  }));
+  $('#plot-area').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-plot]'); if (!b || b.disabled) return;
+    state.plot = b.dataset.plot;
+    renderPlots(); renderSummary();
+  });
+  $('#to-form').addEventListener('click', () => {
+    if (state.checkin && addDays(fromISO(state.checkin), state.nights - 1) > last) return;
+    saveDraft({ ...(getDraft() || {}), ...state });
+    location.href = u('reserve/form/');
+  });
+
+  renderAll();
+</script>
+<style is:global>
+  .book-main .h3 { margin: 32px 0 12px; }
+  .book-main .h3:first-child { margin-top: 0; }
+  .nights { grid-template-columns: repeat(3, 1fr); }
+  .cal-day { min-height: 52px; }
+  #type-note { margin: 0 0 8px; }
+</style>

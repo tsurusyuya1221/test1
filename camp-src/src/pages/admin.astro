@@ -1,0 +1,137 @@
+---
+import Base from '../layouts/Base.astro';
+import { u } from '../lib/url.js';
+---
+<Base title="予約管理（スタッフ用デモ）" description="スタッフ用の予約管理画面のデモです。" hideCta>
+  <section class="section admin">
+    <div class="wrap">
+      <p class="eyebrow">STAFF ONLY ・ DEMO</p>
+      <h1 class="title">予約管理</h1>
+      <div class="demo-note"><b>スタッフ用画面のデモです</b>本番ではスタッフ専用のログインが必要で、データはサーバーのデータベースに保存されます。このデモでは、このブラウザで登録した会員と予約だけが表示されます（「他のお客さま」の埋まり具合は擬似データです）。</div>
+
+      <div class="admin-bar">
+        <label for="day">日付</label>
+        <input class="input" type="date" id="day">
+        <button class="btn btn-line btn-sm" type="button" id="to-today">今日</button>
+      </div>
+
+      <h2 class="h2">稼働状況（<span id="day-label"></span>の夜）</h2>
+      <div class="kpis" id="kpis"></div>
+
+      <h2 class="h2">この日のチェックイン</h2>
+      <div id="arrivals"></div>
+
+      <h2 class="h2">会員の予約一覧</h2>
+      <div class="admin-filter">
+        <label class="sr-only" for="q">予約番号・お名前で検索</label>
+        <input class="input" type="search" id="q" placeholder="予約番号・お名前で検索">
+        <label class="sr-only" for="status-filter">ステータスで絞り込み</label>
+        <select class="select" id="status-filter">
+          <option value="">すべてのステータス</option>
+          <option value="confirmed">予約確定</option>
+          <option value="checkedin">チェックイン済み</option>
+          <option value="cancelled">キャンセル</option>
+        </select>
+      </div>
+      <div class="table-scroll">
+        <table class="table admin-table">
+          <thead><tr><th scope="col">予約番号</th><th scope="col">チェックイン</th><th scope="col">区画</th><th scope="col">代表者</th><th scope="col">人数</th><th scope="col">金額</th><th scope="col">ステータス</th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+      <p class="hint" id="member-count"></p>
+      <p><a href={u('')}>← サイトのトップへ戻る</a></p>
+    </div>
+  </section>
+</Base>
+
+<script>
+  import { SITE_TYPES, siteById, plotsOf } from '../data/camp.js';
+  import { toISO, fromISO, today, isPlotFree, isClosed, formatDate, yen, nightsOf } from '../lib/booking.js';
+  import { allReservationsSync, allUsersSync, setReservationStatus } from '../scripts/store.js';
+  import { $, esc } from '../scripts/ui.js';
+
+  const dayInput = $('#day');
+  dayInput.value = toISO(today());
+  const users = Object.fromEntries(allUsersSync().map((x) => [x.id, x]));
+  const STATUS = { confirmed: '予約確定', checkedin: 'チェックイン済み', cancelled: 'キャンセル' };
+
+  function renderDay() {
+    const iso = dayInput.value || toISO(today());
+    const list = allReservationsSync();
+    $('#day-label').textContent = formatDate(iso);
+    $('#kpis').innerHTML = SITE_TYPES.map((t) => {
+      if (isClosed(t.id, iso)) return `<div class="kpi"><p class="kpi-name"><span class="dot dot-${t.color}"></span>${esc(t.short)}</p><p class="kpi-num">休業</p></div>`;
+      const used = plotsOf(t.id).filter((p) => !isPlotFree(p, iso, list)).length;
+      const rate = Math.round((used / t.plots) * 100);
+      return `<div class="kpi"><p class="kpi-name"><span class="dot dot-${t.color}"></span>${esc(t.short)}</p>
+        <p class="kpi-num">${rate}<small>%</small></p>
+        <div class="meter" role="img" aria-label="稼働率${rate}%"><span style="width:${rate}%"></span></div>
+        <p class="hint">${used}／${t.plots}区画</p></div>`;
+    }).join('');
+    const arr = list.filter((r) => r.checkin === iso && r.status !== 'cancelled');
+    $('#arrivals').innerHTML = arr.length
+      ? `<ul class="arr-list">${arr.map((r) => `<li><b>${esc(r.plot)}</b> ${esc(users[r.userId]?.name || '退会済み')} 様 ／ ${esc(r.arrival)}着 ／ 大人${r.adults}・子${r.children + r.infants}${r.car ? ' ／ 🚗 ' + esc(r.car) : ''}${r.note ? `<br><span class="hint">要望：${esc(r.note)}</span>` : ''}</li>`).join('')}</ul>`
+      : '<p class="empty">会員予約のチェックインはありません。</p>';
+  }
+
+  function renderTable() {
+    const q = $('#q').value.trim();
+    const st = $('#status-filter').value;
+    const list = allReservationsSync()
+      .filter((r) => (!st || r.status === st))
+      .filter((r) => !q || r.id.includes(q.toUpperCase()) || (users[r.userId]?.name || '').includes(q))
+      .sort((a, b) => (a.checkin < b.checkin ? -1 : 1));
+    $('#rows').innerHTML = list.length ? list.map((r) => `<tr>
+        <th scope="row">${esc(r.id)}</th>
+        <td>${formatDate(r.checkin)}<br><span class="hint">${r.nights}泊</span></td>
+        <td><span class="dot dot-${siteById(r.type).color}"></span>${esc(r.plot)}</td>
+        <td>${esc(users[r.userId]?.name || '退会済み')}<br><span class="hint">${esc(users[r.userId]?.tel || '')}</span></td>
+        <td>${r.adults + r.children + r.infants}名</td>
+        <td class="num">${yen(r.total)}</td>
+        <td><label class="sr-only" for="st-${esc(r.id)}">${esc(r.id)}のステータス</label>
+          <select class="select select-sm" id="st-${esc(r.id)}" data-id="${esc(r.id)}">
+            ${Object.entries(STATUS).map(([k, v]) => `<option value="${k}" ${k === r.status ? 'selected' : ''}>${v}</option>`).join('')}
+          </select></td>
+      </tr>`).join('') : '<tr><td colspan="7" class="center">予約はまだありません。会員登録して予約すると、ここに表示されます。</td></tr>';
+    $('#member-count').textContent = `登録会員数：${Object.keys(users).length}名 ／ 予約件数：${allReservationsSync().length}件`;
+  }
+
+  $('#rows').addEventListener('change', async (e) => {
+    const s = e.target.closest('select[data-id]'); if (!s) return;
+    await setReservationStatus(s.dataset.id, s.value);
+    renderDay();
+  });
+  dayInput.addEventListener('change', renderDay);
+  $('#to-today').addEventListener('click', () => { dayInput.value = toISO(today()); renderDay(); });
+  $('#q').addEventListener('input', renderTable);
+  $('#status-filter').addEventListener('change', renderTable);
+  renderDay();
+  renderTable();
+</script>
+<style is:global>
+  .admin-bar { display: flex; align-items: center; gap: 12px; margin: 24px 0 0; font-weight: 700; }
+  .admin-bar .input { width: auto; }
+  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .kpi { padding: 18px; background: var(--white); border-radius: var(--radius); box-shadow: var(--shadow); }
+  .kpi p { margin: 0; }
+  .kpi-name { font-weight: 700; font-size: .9rem; }
+  .kpi-num { font-family: "Josefin Sans", sans-serif; font-size: 2.2rem; font-weight: 700; color: var(--forest); }
+  .kpi-num small { font-size: 1rem; }
+  .meter { height: 8px; margin: 4px 0 6px; background: var(--line); border-radius: 4px; overflow: hidden; }
+  .meter span { display: block; height: 100%; background: var(--moss); }
+  .arr-list { margin: 0; padding: 0; list-style: none; }
+  .arr-list li { padding: 12px 16px; background: var(--white); border-left: 5px solid var(--amber); border-radius: 8px; }
+  .arr-list li + li { margin-top: 8px; }
+  .admin-filter { display: flex; gap: 12px; margin-bottom: 12px; }
+  .admin-filter .input { flex: 1; }
+  .admin-filter .select { width: auto; }
+  .admin-table { font-size: .88rem; }
+  .admin-table td, .admin-table th { white-space: nowrap; }
+  .admin-table td, .admin-table th { padding: 10px 12px; vertical-align: middle; }
+  .select-sm { padding: 6px 8px; font-size: .85rem; min-height: 0; width: auto; }
+  @media (max-width: 760px) {
+    .kpis { grid-template-columns: 1fr 1fr; }
+    .admin-filter { flex-direction: column; }
+  }
+</style>

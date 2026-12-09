@@ -1,0 +1,26 @@
+---
+// パンくずリスト。items: [{ label, href? }]（最後は現在のページ）
+import { u } from '../lib/url.js';
+const { items = [] } = Astro.props;
+const all = [{ label: 'トップ', href: '' }, ...items];
+const ld = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: all.map((it, i) => ({
+    '@type': 'ListItem',
+    position: i + 1,
+    name: it.label,
+    ...(it.href !== undefined ? { item: new URL(u(it.href), Astro.site).href } : {}),
+  })),
+};
+---
+<nav class="breadcrumb" aria-label="パンくずリスト">
+  <ol class="wrap">
+    {all.map((it, i) => (
+      <li>
+        {i < all.length - 1 && it.href !== undefined ? <a href={u(it.href)}>{it.label}</a> : <span aria-current="page">{it.label}</span>}
+      </li>
+    ))}
+  </ol>
+</nav>
+<script type="application/ld+json" set:html={JSON.stringify(ld)} />

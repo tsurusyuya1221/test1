@@ -1,0 +1,41 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import Breadcrumb from '../components/Breadcrumb.astro';
+import { CANCEL_POLICY } from '../data/camp.js';
+---
+<Base title="利用規約・キャンセル規定" description="会員規約、施設のご利用規約、キャンセル規定。">
+  <PageHead en="Terms" title="利用規約・キャンセル規定" />
+  <Breadcrumb items={[{ label: '利用規約・キャンセル規定' }]} />
+  <section class="section">
+    <div class="wrap-narrow prose">
+      <p class="demo-note"><b>制作サンプルについて</b>このページは架空のキャンプ場のための文例です。</p>
+      <h2 class="h2">第1条（会員登録）</h2>
+      <p>会員登録は、本規約に同意のうえ、ご本人が正確な情報で行うものとします。登録内容に変更があった場合は、速やかにマイページから変更してください。</p>
+      <h2 class="h2">第2条（アカウントの管理）</h2>
+      <p>メールアドレスとパスワードは会員ご自身で管理してください。第三者による不正利用が疑われる場合は、直ちに当社へご連絡ください。</p>
+      <h2 class="h2">第3条（予約）</h2>
+      <ol>
+        <li>予約は、予約確定画面に予約番号が表示された時点で成立します。</li>
+        <li>キャンプサイトの予約は、車両1台につき1予約とします。</li>
+        <li>転売を目的とした予約、架空の情報による予約は禁止します。発覚した場合は予約を取り消します。</li>
+      </ol>
+      <h2 class="h2">第4条（キャンセル）</h2>
+      <p>お客さまのご都合によるキャンセルは、以下のキャンセル料を申し受けます。</p>
+      <div class="table-scroll">
+        <table class="table">
+          <thead><tr><th scope="col">キャンセルの時期</th><th scope="col">キャンセル料</th></tr></thead>
+          <tbody>{CANCEL_POLICY.map((c) => <tr><th scope="row">{c.label}</th><td class="num">{c.rate === 0 ? '無料' : `ご利用料金の${c.rate}%`}</td></tr>)}</tbody>
+        </table>
+      </div>
+      <p>台風・大雪などの警報発令時、または当社の都合により営業できない場合は、キャンセル料はいただきません。</p>
+      <h2 class="h2">第5条（施設の利用）</h2>
+      <p>場内ではスタッフの指示とご利用案内に記載のルールに従ってください。他のお客さまの迷惑となる行為があった場合、ご退場いただくことがあります。</p>
+      <h2 class="h2">第6条（免責）</h2>
+      <p>自然環境の中での施設であることをご理解のうえご利用ください。天候・野生動物・お客さまご自身の過失による事故や盗難について、当社は責任を負いかねます。</p>
+      <h2 class="h2">第7条（退会）</h2>
+      <p>会員はマイページからいつでも退会できます。ただし、今後のご予約が残っている場合は、先にキャンセルが必要です。</p>
+      <p class="muted small">制定日：2026年4月1日</p>
+    </div>
+  </section>
+</Base>

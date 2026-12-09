@@ -1,0 +1,124 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import Breadcrumb from '../components/Breadcrumb.astro';
+import { SITE_TYPES, ENTRY_FEE, CANCEL_POLICY, CAMP } from '../data/camp.js';
+import { u } from '../lib/url.js';
+const yen = (n) => n.toLocaleString('ja-JP') + '円';
+---
+<Base title="ご利用案内・料金" description="料金表、チェックイン・チェックアウト、場内ルール、キャンセル規定、ペット・団体・日帰りのご利用について。" current="guide/">
+  <PageHead en="Guide" title="ご利用案内・料金" lead="ご予約の前に、ひととおりご確認ください。" photo="site-b" />
+  <Breadcrumb items={[{ label: 'ご利用案内・料金' }]} />
+
+  <div class="section">
+    <div class="wrap guide-layout">
+      <nav class="toc" aria-label="このページの目次">
+        <p class="toc-title">目次</p>
+        <ol>
+          <li><a href="#price">料金</a></li>
+          <li><a href="#time">営業時間</a></li>
+          <li><a href="#rules">場内のルール</a></li>
+          <li><a href="#cancel">キャンセル規定</a></li>
+          <li><a href="#special">ペット・団体・日帰り</a></li>
+          <li><a href="#payment">お支払い</a></li>
+        </ol>
+      </nav>
+      <div class="guide-body">
+        <section id="price">
+          <h2 class="h2">料金（税込）</h2>
+          <div class="table-scroll">
+            <table class="table">
+              <caption>区画料金（1泊）</caption>
+              <thead><tr><th scope="col">サイト</th><th scope="col">平日</th><th scope="col">土曜・祝前日</th></tr></thead>
+              <tbody>
+                {SITE_TYPES.map((s) => <tr><th scope="row"><span class={`dot dot-${s.color}`}></span>{s.id} {s.short}</th><td class="num">{yen(s.weekday)}</td><td class="num">{yen(s.holiday)}</td></tr>)}
+              </tbody>
+            </table>
+          </div>
+          <div class="table-scroll">
+            <table class="table">
+              <caption>入場料（1滞在・お一人様）</caption>
+              <tbody>
+                <tr><th scope="row">大人（中学生以上）</th><td class="num">{yen(ENTRY_FEE.adult)}</td></tr>
+                <tr><th scope="row">小学生</th><td class="num">{yen(ENTRY_FEE.child)}</td></tr>
+                <tr><th scope="row">未就学児</th><td class="num">無料</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <ul class="note-list">
+            <li>グランピングドームは2名分の入場料込みです。3名様目から大人8,800円・小学生4,400円（1泊・夕朝食付き）の追加料金がかかります。</li>
+            <li>アーリーチェックイン（10:00〜）・レイトチェックアウト（〜15:00）は各1,500円です。</li>
+            <li>デイキャンプ（10:00〜16:00）は区画料金の半額＋入場料です。</li>
+          </ul>
+        </section>
+
+        <section id="time">
+          <h2 class="h2">営業時間</h2>
+          <dl class="dl">
+            <dt>チェックイン</dt><dd>{CAMP.checkin}（17時以降の到着はお電話ください）</dd>
+            <dt>チェックアウト</dt><dd>{CAMP.checkout}</dd>
+            <dt>管理棟・売店</dt><dd>{CAMP.officeHours}</dd>
+            <dt>静粛時間</dt><dd>{CAMP.quietHours}</dd>
+            <dt>冬季営業</dt><dd>12月〜3月は A・B・D のみ営業（C 芝生のテントサイトは休業）</dd>
+            <dt>定休日</dt><dd>なし（電話受付は水曜定休）</dd>
+          </dl>
+        </section>
+
+        <section id="rules">
+          <h2 class="h2">場内のルール</h2>
+          <ul class="rule-list">
+            <li>直火は禁止です。焚き火台をご使用ください。</li>
+            <li>22時から翌7時は、話し声や音楽を控えめにお願いします。</li>
+            <li>場内は車両徐行（時速10km以下）です。</li>
+            <li>花火は手持ち花火のみ、指定場所でお楽しみください。</li>
+            <li>発電機・拡声器のご使用はお断りしています。</li>
+            <li>ゴミは分別のうえ、ゴミステーションへお出しください。</li>
+            <li>ルールが守られない場合、ご退場いただくことがあります（返金はいたしません）。</li>
+          </ul>
+        </section>
+
+        <section id="cancel">
+          <h2 class="h2">キャンセル規定</h2>
+          <div class="table-scroll">
+            <table class="table">
+              <thead><tr><th scope="col">キャンセルの時期</th><th scope="col">キャンセル料</th></tr></thead>
+              <tbody>{CANCEL_POLICY.map((c) => <tr><th scope="row">{c.label}</th><td class="num">{c.rate === 0 ? '無料' : `ご利用料金の${c.rate}%`}</td></tr>)}</tbody>
+            </table>
+          </div>
+          <ul class="note-list">
+            <li>キャンセルはマイページから行えます。前日・当日はお電話でもご連絡ください。</li>
+            <li>台風・大雪などで警報が発令された場合、キャンセル料はいただきません。</li>
+          </ul>
+        </section>
+
+        <section id="special">
+          <h2 class="h2">ペット・団体・日帰り</h2>
+          <h3 class="h3">ペットと一緒に</h3>
+          <p>B エリアの B-17〜B-24 でペット同伴が可能です（1区画2頭まで）。場内では必ずリードをご使用ください。</p>
+          <h3 class="h3">団体でのご利用</h3>
+          <p>6区画を超えるご利用は団体予約として承ります。<a href={u('contact/')}>お問い合わせフォーム</a>からご相談ください。</p>
+          <h3 class="h3">日帰り（デイキャンプ）</h3>
+          <p>10:00〜16:00 でご利用いただけます。ご予約はお電話で承ります。</p>
+        </section>
+
+        <section id="payment">
+          <h2 class="h2">お支払い</h2>
+          <p>現地の管理棟で、チェックイン時にお支払いください。現金・クレジットカード・各種QRコード決済がご利用いただけます。</p>
+        </section>
+
+        <div class="btn-row"><a class="btn btn-amber" href={u('reserve/')}>空き状況・予約へ</a><a class="btn btn-line" href={u('terms/')}>利用規約を読む</a></div>
+      </div>
+    </div>
+  </div>
+</Base>
+<style>
+  .guide-layout { display: grid; grid-template-columns: 220px 1fr; gap: 48px; align-items: start; }
+  .toc { position: sticky; top: calc(var(--header-h) + 16px); padding: 20px; background: var(--white); border-radius: var(--radius); box-shadow: var(--shadow); }
+  .toc-title { margin: 0 0 6px; font-weight: 700; color: var(--forest); }
+  .toc ol { margin: 0; padding-left: 1.2em; font-size: .9rem; line-height: 2.2; }
+  .guide-body section { margin-bottom: 48px; }
+  .guide-body .table { margin-bottom: 20px; }
+  .rule-list { margin: 0; padding-left: 1.3em; }
+  .rule-list li { padding: 4px 0; }
+  @media (max-width: 1040px) { .guide-layout { grid-template-columns: 1fr; gap: 24px; } .toc { position: static; } }
+</style>

@@ -1,0 +1,167 @@
+---
+// 全ページ共通のレイアウト（head・ヘッダー・フッター）
+import '../styles/global.css';
+import { CAMP, NAV, SITE_TYPES } from '../data/camp.js';
+import { u } from '../lib/url.js';
+
+const { title, description = '', hideCta = false, current = '' } = Astro.props;
+const fullTitle = title ? `${title}｜${CAMP.name}` : `${CAMP.name}｜湖畔のオートキャンプ・グランピング`;
+const desc = description || '標高1,000mの湖畔にあるキャンプ場（架空）。全区画指定予約制・電源付きオートサイト・手ぶらで泊まれるグランピングドーム。';
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const ogImage = new URL(u('og.png'), Astro.site).href;
+---
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{fullTitle}</title>
+  <meta name="description" content={desc}>
+  <!-- 架空サイトのため検索エンジンには載せない（実運用時はこの行を削除） -->
+  <meta name="robots" content="noindex">
+  <link rel="canonical" href={canonical}>
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content={CAMP.name}>
+  <meta property="og:title" content={fullTitle}>
+  <meta property="og:description" content={desc}>
+  <meta property="og:url" content={canonical}>
+  <meta property="og:image" content={ogImage}>
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#1f3b2d">
+  <link rel="icon" href={u('favicon.svg')} type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;700;900&family=Josefin+Sans:wght@600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <a class="skip" href="#main">本文へスキップ</a>
+  <p class="demo-bar">これはポートフォリオ用の<strong>架空のキャンプ場サイト</strong>です。予約・会員情報はお使いのブラウザ内にだけ保存され、実際には送信されません。<a href={u('../../')}>制作実績に戻る</a></p>
+
+  <header class="header">
+    <div class="wrap header-inner">
+      <a class="logo" href={u('')}>
+        <svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 6 6 32h28z" fill="#e9a23b"/><path d="M20 6l-5 26h10z" fill="#1f3b2d"/><circle cx="31" cy="9" r="3" fill="#cfd8c4"/></svg>
+        <span>瑠璃ヶ森<small>{CAMP.nameEn}</small></span>
+      </a>
+      <nav class="gnav" id="gnav" aria-label="メインメニュー">
+        <ul>
+          {NAV.map((n) => <li><a href={u(n.href)} aria-current={current === n.href ? 'page' : undefined}>{n.label}</a></li>)}
+        </ul>
+        <div class="gnav-sp">
+          <a class="btn btn-amber" href={u('reserve/')}>空き状況・予約</a>
+          <a class="btn btn-line" href={u('contact/')}>お問い合わせ</a>
+        </div>
+      </nav>
+      <div class="header-actions">
+        <a class="header-account" href={u('member/login/')} data-account>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4.5-6 8-6s7 2 8 6"/></svg>
+          <span data-account-label>ログイン</span>
+        </a>
+        <a class="btn btn-amber header-cta" href={u('reserve/')}>空き状況・予約</a>
+        <button class="menu-btn" type="button" aria-controls="gnav" aria-expanded="false" aria-label="メニューを開く">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <slot />
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer-cta">
+      <div>
+        <p class="footer-cta-title">ご予約はオンラインで24時間受付中</p>
+        <p>ご利用日の3か月前の同日0時から予約できます。お電話は {CAMP.tel}（{CAMP.telHours}）</p>
+      </div>
+      <div class="footer-cta-btns">
+        <a class="btn btn-amber" href={u('reserve/')}>空き状況・予約</a>
+        <a class="btn btn-line-light" href={u('member/register/')}>会員登録（無料）</a>
+      </div>
+    </div>
+    <div class="wrap footer-grid">
+      <div class="footer-info">
+        <p class="footer-logo">{CAMP.name}</p>
+        <p>〒{CAMP.zip} {CAMP.address}<br>TEL {CAMP.tel}（{CAMP.telHours}）</p>
+        <p>チェックイン {CAMP.checkin} ／ チェックアウト {CAMP.checkout}</p>
+      </div>
+      <nav class="footer-nav" aria-label="フッターメニュー">
+        <div>
+          <p class="footer-head">泊まる</p>
+          <ul>
+            <li><a href={u('stay/')}>サイト一覧</a></li>
+            {SITE_TYPES.map((s) => <li><a href={u(`stay/${s.slug}/`)}>{s.short}</a></li>)}
+          </ul>
+        </div>
+        <div>
+          <p class="footer-head">楽しむ</p>
+          <ul>
+            <li><a href={u('about/')}>はじめての方へ</a></li>
+            <li><a href={u('activity/')}>あそぶ・イベント</a></li>
+            <li><a href={u('facility/')}>設備・レンタル</a></li>
+            <li><a href={u('news/')}>お知らせ</a></li>
+          </ul>
+        </div>
+        <div>
+          <p class="footer-head">予約の前に</p>
+          <ul>
+            <li><a href={u('guide/')}>ご利用案内・料金</a></li>
+            <li><a href={u('reservation/')}>ご予約の方法</a></li>
+            <li><a href={u('access/')}>アクセス</a></li>
+            <li><a href={u('faq/')}>よくある質問</a></li>
+          </ul>
+        </div>
+        <div>
+          <p class="footer-head">会員・サポート</p>
+          <ul>
+            <li><a href={u('member/register/')}>会員登録</a></li>
+            <li><a href={u('member/login/')}>ログイン</a></li>
+            <li><a href={u('mypage/')}>マイページ</a></li>
+            <li><a href={u('contact/')}>お問い合わせ</a></li>
+          </ul>
+        </div>
+      </nav>
+    </div>
+    <div class="wrap footer-bottom">
+      <ul>
+        <li><a href={u('company/')}>運営会社</a></li>
+        <li><a href={u('terms/')}>利用規約・キャンセル規定</a></li>
+        <li><a href={u('privacy/')}>プライバシーポリシー</a></li>
+        <li><a href={u('admin/')}>スタッフ用（デモ）</a></li>
+      </ul>
+      <p>&copy; {CAMP.company} ／ Portfolio sample</p>
+    </div>
+  </footer>
+
+  {!hideCta && <a class="fixed-cta" href={u('reserve/')}>空き状況・予約</a>}
+
+  <script>
+    import { currentUser } from '../scripts/store.js';
+    import { u } from '../lib/url.js';
+
+    // ログイン状態でヘッダーの表示を切り替え
+    const me = currentUser();
+    const acc = document.querySelector('[data-account]');
+    if (me && acc) {
+      acc.href = u('mypage/');
+      acc.querySelector('[data-account-label]').textContent = 'マイページ';
+      acc.classList.add('is-login');
+    }
+
+    // スマホのメニュー開閉
+    const btn = document.querySelector('.menu-btn');
+    const nav = document.getElementById('gnav');
+    btn?.addEventListener('click', () => {
+      const open = btn.getAttribute('aria-expanded') !== 'true';
+      btn.setAttribute('aria-expanded', String(open));
+      btn.setAttribute('aria-label', open ? 'メニューを閉じる' : 'メニューを開く');
+      nav.classList.toggle('is-open', open);
+      document.body.classList.toggle('menu-open', open);
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && nav.classList.contains('is-open')) btn.click();
+    });
+  </script>
+</body>
+</html>

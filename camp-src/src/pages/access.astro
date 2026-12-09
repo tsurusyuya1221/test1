@@ -1,0 +1,43 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import Breadcrumb from '../components/Breadcrumb.astro';
+import { CAMP } from '../data/camp.js';
+---
+<Base title="アクセス" description="〇〇ICから約25分。最寄り駅からの送迎バス、買い出しの案内、冬季の注意。" current="access/">
+  <PageHead en="Access" title="アクセス" lead="都心から車で約2時間。近くにスーパー・コンビニがないため、買い出しはお早めに。" photo="site-c" />
+  <Breadcrumb items={[{ label: 'アクセス' }]} />
+
+  <section class="section">
+    <div class="wrap split access">
+      <div class="map" role="img" aria-label="周辺地図（イメージ）">
+        <svg viewBox="0 0 400 300" aria-hidden="true">
+          <rect width="400" height="300" rx="16" fill="#e8eedf"/>
+          <path d="M20 270 C120 230 160 180 220 160 S320 90 370 60" stroke="#fff" stroke-width="14" fill="none" stroke-linecap="round"/>
+          <path d="M20 270 C120 230 160 180 220 160 S320 90 370 60" stroke="#d5c7a6" stroke-width="4" fill="none" stroke-dasharray="10 8"/>
+          <ellipse cx="330" cy="150" rx="50" ry="26" fill="#9cc3d5"/>
+          <rect x="40" y="240" width="56" height="26" rx="6" fill="#1f3b2d"/><text x="68" y="258" text-anchor="middle" font-size="12" fill="#fff">IC</text>
+          <rect x="120" y="196" width="72" height="26" rx="6" fill="#fff" stroke="#1f3b2d"/><text x="156" y="214" text-anchor="middle" font-size="11" fill="#1f3b2d">〇〇マート</text>
+          <path d="M370 40c-12 0-20 9-20 20 0 15 20 33 20 33s20-18 20-33c0-11-8-20-20-20z" fill="#e9a23b"/><circle cx="370" cy="59" r="7" fill="#fff"/>
+        </svg>
+        <p class="small muted">※ 実運用ではここに Google マップを埋め込みます。</p>
+      </div>
+      <div>
+        <dl class="dl">
+          <dt>住所</dt><dd>〒{CAMP.zip} {CAMP.address}（架空）</dd>
+          <dt>お車で</dt><dd>〇〇自動車道「〇〇IC」から約25分</dd>
+          <dt>電車で</dt><dd>〇〇線「〇〇駅」から送迎バス（要予約・1日2便：12:30／15:30）</dd>
+          <dt>駐車場</dt><dd>無料（A・Bエリアは区画内に1台駐車可）</dd>
+          <dt>電話</dt><dd>{CAMP.tel}（{CAMP.telHours}）</dd>
+        </dl>
+        <div class="alert alert-warn notice"><p><b>買い出しはお早めに</b><br>キャンプ場の近くにはスーパー・コンビニがありません。ICを降りてすぐの「〇〇マート」（約20分手前）で、食材や氷をご準備ください。</p></div>
+        <div class="alert alert-info notice"><p><b>冬季（12月〜3月）のご来場</b><br>積雪・路面凍結があります。スタッドレスタイヤまたはチェーンを必ずご用意ください。</p></div>
+      </div>
+    </div>
+  </section>
+</Base>
+<style>
+  .access { align-items: start; }
+  .map svg { border-radius: var(--radius); box-shadow: var(--shadow); }
+  .notice { margin-top: 20px; }
+</style>

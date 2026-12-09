@@ -1,0 +1,27 @@
+---
+// サイト（区画タイプ）のカード
+import Photo from './Photo.astro';
+import { u } from '../lib/url.js';
+const { site } = Astro.props;
+const yen = (n) => n.toLocaleString('ja-JP');
+---
+<a class="card site-card" href={u(`stay/${site.slug}/`)}>
+  <Photo name={`site-${site.id.toLowerCase()}`} alt={site.name} />
+  <div class="card-body">
+    <p class="site-card-area"><span class={`dot dot-${site.color}`}></span>{site.id}エリア・全{site.plots}{site.id === 'D' ? '棟' : '区画'}</p>
+    <h3>{site.name}</h3>
+    <p>{site.catch}</p>
+    <ul class="tags">
+      <li>{site.size}</li>
+      {site.power && <li>電源あり</li>}
+      {site.car ? <li>車乗入可</li> : <li>車乗入不可</li>}
+      {site.pet && <li>ペット可区画</li>}
+    </ul>
+    <p class="site-card-price">平日 <b>{yen(site.weekday)}円</b>〜 <span class="muted small">／{site.id === 'D' ? '1棟2名' : '1区画'}・1泊</span></p>
+  </div>
+</a>
+<style>
+  .site-card-area { margin: 0 0 2px !important; font-size: .8rem !important; font-weight: 700; color: var(--forest) !important; }
+  .site-card-price { margin: 12px 0 0 !important; color: var(--text) !important; }
+  .site-card-price b { font-size: 1.2rem; color: var(--forest); }
+</style>
