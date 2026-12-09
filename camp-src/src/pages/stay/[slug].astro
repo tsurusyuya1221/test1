@@ -3,6 +3,9 @@ import Base from '../../layouts/Base.astro';
 import PageHead from '../../components/PageHead.astro';
 import Breadcrumb from '../../components/Breadcrumb.astro';
 import Photo from '../../components/Photo.astro';
+import SiteMap from '../../components/SiteMap.astro';
+import PlotTable from '../../components/PlotTable.astro';
+import { PLOTS, plotInfo } from '../../data/plots.js';
 import { SITE_TYPES, ENTRY_FEE } from '../../data/camp.js';
 import { u } from '../../lib/url.js';
 
@@ -13,6 +16,11 @@ const { site } = Astro.props;
 const others = SITE_TYPES.filter((s) => s.id !== site.id);
 const yen = (n) => n.toLocaleString('ja-JP') + '円';
 const unit = site.id === 'D' ? '棟' : '区画';
+const k = site.id.toLowerCase();
+const infos = PLOTS.filter((p) => p.id.startsWith(site.id + '-')).map((p) => plotInfo(p.id));
+const minGap = Math.min(...infos.map((i) => i.neighbor));
+const maxToilet = Math.max(...infos.map((i) => i.toilet.m));
+const viewFallback = { a: 'hero', b: 'site-b', c: 'site-c', d: 'site-d' }[k];
 ---
 <Base title={site.name} description={`${site.name}（${site.size}）。${site.catch}`} current="stay/">
   <PageHead en={`${site.id} Area`} title={site.name} lead={site.catch} photo={`site-${site.id.toLowerCase()}`} />
@@ -43,7 +51,7 @@ const unit = site.id === 'D' ? '棟' : '区画';
           <dt>定員</dt><dd>1{unit}{site.capacity}名まで</dd>
           <dt>電源</dt><dd>{site.power ? 'あり（1500Wまで）' : 'なし'}</dd>
           <dt>車の乗り入れ</dt><dd>{site.car ? '1台まで可' : '不可（専用駐車場をご利用ください）'}</dd>
-          <dt>ペット</dt><dd>{site.pet ? 'B-17〜B-24のみ可' : '不可'}</dd>
+          <dt>ペット</dt><dd>{site.pet ? 'B-07〜B-10のみ可' : '不可'}</dd>
           <dt>近くの設備</dt><dd>{site.near}</dd>
         </dl>
       </div>
@@ -68,6 +76,34 @@ const unit = site.id === 'D' ? '棟' : '区画';
 
   <section class="section">
     <div class="wrap">
+      <p class="eyebrow center">Plots</p>
+      <h2 class="title center">区画の様子と眺め</h2>
+      <div class="grid-2 view-pair">
+        <figure><Photo name={`plot-${k}`} fallback={`site-${k}`} alt={`${site.name}の1区画の様子`} ratio="4 / 3" /><figcaption><b>1区画の広さ感</b>{site.size}。区画の四隅に木杭があり、となりの区画まで最低{minGap}m離れています。</figcaption></figure>
+        <figure><Photo name={`view-${k}`} fallback={viewFallback} alt={`${site.name}の区画から見える景色`} ratio="4 / 3" /><figcaption><b>区画からの眺め</b>{infos[0].view}など。区画ごとの眺めは下の一覧と各区画のページで確認できます。</figcaption></figure>
+      </div>
+      <ul class="area-facts">
+        <li><span>区画数</span><b>{site.plots}{unit}</b></li>
+        <li><span>隣の区画まで</span><b>{minGap}m以上</b></li>
+        <li><span>トイレまで</span><b>最大{maxToilet}m</b></li>
+        <li><span>近くの設備</span><b>{site.near}</b></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section bg-cream">
+    <div class="wrap">
+      <p class="eyebrow center">Map</p>
+      <h2 class="title center">{site.short}の区画マップ</h2>
+      <p class="title-lead center">色のついた区画が{site.short}です。区画を押すと詳しい情報が表示されます。</p>
+      <SiteMap highlight={site.id} id="areamap" />
+      <h3 class="h3 plot-list-title">区画の一覧</h3>
+      <PlotTable type={site.id} />
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
       <h2 class="title center">ほかのサイトを見る</h2>
       <div class="grid-3">
         {others.map((s) => (
@@ -87,5 +123,14 @@ const unit = site.id === 'D' ? '棟' : '区画';
   .feature-list { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0 0 24px; padding: 0; list-style: none; }
   .feature-list li { padding: 10px 12px 10px 36px; font-size: .9rem; font-weight: 700; background: var(--moss-pale); border-radius: 8px; position: relative; }
   .feature-list li::before { content: "✓"; position: absolute; left: 14px; color: var(--moss); }
-  @media (max-width: 760px) { .feature-list { grid-template-columns: 1fr; } }
+  .view-pair figure { margin: 0; }
+  .view-pair :global(.photo) { border-radius: var(--radius); }
+  .view-pair figcaption { margin-top: 10px; font-size: .9rem; color: var(--muted); }
+  .view-pair figcaption b { display: block; color: var(--forest); font-size: 1rem; }
+  .area-facts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 32px 0 0; padding: 0; list-style: none; }
+  .area-facts li { display: grid; padding: 16px 18px; background: var(--white); border-radius: 12px; box-shadow: var(--shadow); }
+  .area-facts span { font-size: .78rem; font-weight: 700; color: var(--muted); }
+  .area-facts b { color: var(--forest); font-size: 1.1rem; }
+  .plot-list-title { margin-top: 40px; }
+  @media (max-width: 760px) { .feature-list { grid-template-columns: 1fr; } .area-facts { grid-template-columns: 1fr 1fr; } }
 </style>

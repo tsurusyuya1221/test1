@@ -1,0 +1,34 @@
+---
+// 区画の一覧表（広さ・眺め・隣との距離・トイレまでの距離）
+import { PLOTS, plotInfo } from '../data/plots.js';
+import { u } from '../lib/url.js';
+const { type = '' } = Astro.props;
+const rows = PLOTS.filter((p) => !type || p.id.startsWith(type + '-')).map((p) => plotInfo(p.id));
+---
+<div class="table-scroll">
+  <table class="table plot-table">
+    <caption class="sr-only">区画ごとの広さ・眺め・距離の一覧</caption>
+    <thead><tr><th scope="col">区画</th><th scope="col">広さ</th><th scope="col">眺め</th><th scope="col">隣の区画まで</th><th scope="col">トイレまで</th><th scope="col">地面・日当たり</th><th scope="col"><span class="sr-only">詳細</span></th></tr></thead>
+    <tbody>
+      {rows.map((r) => (
+        <tr>
+          <th scope="row"><span class={`dot dot-${r.type.toLowerCase()}`}></span>{r.id}</th>
+          <td>{r.size}<br><span class="hint">約{r.area}㎡</span></td>
+          <td class="pt-view">{r.view}{r.tags.length > 0 && <span class="pt-tags">{r.tags.map((t) => <span>{t}</span>)}</span>}</td>
+          <td class="num">約{r.neighbor}m</td>
+          <td class="num">約{r.toilet.m}m<br><span class="hint">徒歩{r.toilet.min}分</span></td>
+          <td>{r.ground}<br><span class="hint">{r.sun}</span></td>
+          <td><a class="btn btn-line btn-sm" href={u(`stay/plot/${r.id.toLowerCase()}/`)}>詳細</a></td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+</div>
+<style is:global>
+  .plot-table { min-width: 860px; font-size: .88rem; }
+  .plot-table td, .plot-table th { vertical-align: middle; }
+  .plot-table tbody th { font-family: "Josefin Sans", sans-serif; font-size: 1rem; }
+  .pt-view { max-width: 300px; }
+  .pt-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+  .pt-tags span { padding: 0 6px; font-size: .7rem; line-height: 1.8; color: var(--forest); background: var(--moss-pale); border-radius: 4px; }
+</style>

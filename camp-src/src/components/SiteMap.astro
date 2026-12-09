@@ -1,0 +1,178 @@
+---
+// 場内マップ（全区画・設備を実際の配置と縮尺で描く。1単位＝1m）
+// mode="info"  : 区画を押すと右のパネルに区画の情報を表示（泊まる・区画詳細ページ）
+// mode="select": 区画を押すと予約画面に選択を伝える（予約ページのスクリプトが受け取る）
+import { MAP, FACILITIES, PLOTS, ROADS, LAKE, plotInfo } from '../data/plots.js';
+import { siteById } from '../data/camp.js';
+import { u } from '../lib/url.js';
+
+const { mode = 'info', highlight = '', current = '', id = 'sitemap' } = Astro.props;
+const info = PLOTS.map((p) => {
+  const i = plotInfo(p.id);
+  const t = siteById(i.type);
+  return { ...i, typeName: t.name, slug: t.slug, color: t.color, power: t.power, car: t.car, water: t.water };
+});
+const json = JSON.stringify(Object.fromEntries(info.map((i) => [i.id, i])));
+const dome = (p) => ({ cx: p.x + p.w / 2, cy: p.y + p.h / 2 - 0.5, r: p.w / 2 - 1.2 });
+---
+<div class={`sitemap sitemap-${mode}`} id={id} data-mode={mode} data-highlight={highlight}>
+  <div class="sitemap-canvas">
+    <svg viewBox={`0 0 ${MAP.width} ${MAP.height}`} role="group" aria-label="場内マップ。区画を選ぶと詳細が表示されます">
+      <defs>
+        <pattern id={`${id}-trees`} width="7" height="7" patternUnits="userSpaceOnUse">
+          <rect width="7" height="7" fill="#cfdcc4" />
+          <circle cx="2" cy="2" r="1.8" fill="#9fbb92" /><circle cx="5.5" cy="5" r="1.6" fill="#a9c39b" />
+        </pattern>
+        <linearGradient id={`${id}-water`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a7cfe0" /><stop offset="1" stop-color="#7fb2cb" /></linearGradient>
+      </defs>
+      <rect width={MAP.width} height={MAP.height} fill="#eef1e4" />
+      <!-- 森 -->
+      <path d="M100 22 H200 V84 H100 Z" fill={`url(#${id}-trees)`} />
+      <path d="M0 0 H26 V20 H0 Z M58 0 H106 V18 H58 Z M0 60 H16 V86 H0 Z" fill={`url(#${id}-trees)`} />
+      <!-- 芝生広場 -->
+      <rect x="26" y="26" width="70" height="46" rx="6" fill="#d9e8b8" />
+      <text x="61" y="52" class="sm-zone">芝生広場</text>
+      <!-- 湖 -->
+      <path d={LAKE} fill={`url(#${id}-water)`} />
+      <text x="100" y="126" class="sm-lake">瑠 璃 湖</text>
+      <!-- 道 -->
+      {ROADS.map((d) => <path d={d} class="sm-road" />)}
+      <path d="M18 104 C60 101 120 105 178 104" class="sm-trail" />
+      <text x="190" y="17" class="sm-label">入口 →</text>
+      <!-- 設備 -->
+      {FACILITIES.map((f) => (
+        <g class={`sm-fac sm-fac-${f.id}`}>
+          <rect x={f.x} y={f.y} width={f.w} height={f.h} rx="1.5" />
+          <text x={f.x + f.w / 2} y={f.y + f.h / 2 + 1.2}>{f.short}</text>
+        </g>
+      ))}
+      <!-- 区画 -->
+      {info.map((p) => (
+        <g class={`sm-plot sm-${p.color}${highlight && highlight !== p.type ? ' is-dim' : ''}${current === p.id ? ' is-current' : ''}`}
+           data-plot={p.id} tabindex="0" role="button" aria-label={`区画${p.id}（${p.size}・${p.view}）`}>
+          {p.type === 'D' ? (
+            <Fragment>
+              <rect x={p.x} y={p.y} width={p.w} height={p.h} rx="1" class="sm-deck" />
+              <circle {...dome(p)} class="sm-dome" />
+            </Fragment>
+          ) : (
+            <rect x={p.x} y={p.y} width={p.w} height={p.h} rx="0.8" />
+          )}
+          <text x={p.x + p.w / 2} y={p.y + p.h / 2 + 1}>{p.id}</text>
+        </g>
+      ))}
+      <!-- 方位と縮尺 -->
+      <g class="sm-compass" transform="translate(190 128)"><path d="M0 -6 L2.5 2 L0 0.5 L-2.5 2 Z" /><text y="-7.5">N</text></g>
+      <g class="sm-scale" transform="translate(150 132)"><path d="M0 0 H20 M0 -1.2 V1.2 M10 -0.8 V0.8 M20 -1.2 V1.2" /><text x="10" y="-2">20m</text></g>
+    </svg>
+  </div>
+  {mode === 'info' && (
+    <div class="sitemap-panel" aria-live="polite">
+      <p class="sm-hint" data-sm="empty">マップの区画を押すと、広さ・眺め・隣との距離・トイレまでの距離を表示します。</p>
+      <div data-sm="detail" hidden>
+        <p class="sm-type"><span class="dot" data-sm="dot"></span><span data-sm="typeName"></span></p>
+        <h3 class="sm-id" data-sm="id"></h3>
+        <p class="sm-view" data-sm="view"></p>
+        <dl class="sm-spec">
+          <dt>広さ</dt><dd data-sm="size"></dd>
+          <dt>隣の区画まで</dt><dd data-sm="neighbor"></dd>
+          <dt>トイレまで</dt><dd data-sm="toilet"></dd>
+          <dt>炊事場まで</dt><dd data-sm="kitchen"></dd>
+          <dt>地面・日当たり</dt><dd data-sm="ground"></dd>
+        </dl>
+        <ul class="tags" data-sm="tags"></ul>
+        <div class="btn-row sm-btns">
+          <a class="btn btn-line btn-sm" data-sm="more" href="#">区画の詳細・写真</a>
+          <a class="btn btn-amber btn-sm" data-sm="reserve" href="#">この区画の空き状況</a>
+        </div>
+      </div>
+    </div>
+  )}
+  <ul class="sm-legend">
+    <li><span class="dot dot-a"></span>A 湖畔プレミアム</li>
+    <li><span class="dot dot-b"></span>B 森のオート</li>
+    <li><span class="dot dot-c"></span>C 芝生テント</li>
+    <li><span class="dot dot-d"></span>D グランピング</li>
+    <li><span class="sm-legend-road"></span>車道</li>
+    <li><span class="sm-legend-trail"></span>湖畔遊歩道</li>
+  </ul>
+  <script type="application/json" data-sm-json set:html={json} />
+  <script type="application/json" data-sm-base set:html={JSON.stringify(u(''))} />
+</div>
+
+<script>
+  // 情報モードの動き（選択モードは予約ページ側で処理）
+  document.querySelectorAll('.sitemap-info').forEach((root) => {
+    const data = JSON.parse(root.querySelector('[data-sm-json]').textContent);
+    const base = JSON.parse(root.querySelector('[data-sm-base]').textContent);
+    const q = (k) => root.querySelector(`[data-sm="${k}"]`);
+    const show = (id) => {
+      const p = data[id];
+      root.querySelectorAll('.sm-plot').forEach((g) => g.classList.toggle('is-active', g.dataset.plot === id));
+      q('empty').hidden = true;
+      q('detail').hidden = false;
+      q('dot').className = `dot dot-${p.color}`;
+      q('typeName').textContent = p.typeName;
+      q('id').textContent = `区画 ${p.id}`;
+      q('view').textContent = `眺め：${p.view}`;
+      q('size').textContent = `${p.size}（約${p.area}㎡）`;
+      q('neighbor').textContent = `約${p.neighbor}m`;
+      q('toilet').textContent = `約${p.toilet.m}m（徒歩${p.toilet.min}分）`;
+      q('kitchen').textContent = `約${p.kitchen.m}m（徒歩${p.kitchen.min}分）`;
+      q('ground').textContent = `${p.ground}／${p.sun}`;
+      q('tags').innerHTML = [...p.tags, p.power ? '電源あり' : '', p.car ? '車横付け可' : '車は駐車場'].filter(Boolean).map((t) => `<li>${t}</li>`).join('');
+      q('more').href = `${base}stay/plot/${p.id.toLowerCase()}/`;
+      q('reserve').href = `${base}reserve/?type=${p.type}&plot=${p.id}`;
+    };
+    root.querySelectorAll('.sm-plot').forEach((g) => {
+      g.addEventListener('click', () => show(g.dataset.plot));
+      g.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); show(g.dataset.plot); } });
+    });
+    const cur = root.querySelector('.sm-plot.is-current') || root.querySelector(`.sm-plot:not(.is-dim)`);
+    if (cur) show(cur.dataset.plot);
+  });
+</script>
+
+<style is:global>
+  .sitemap-info { display: grid; grid-template-columns: 1.7fr 1fr; gap: 24px; align-items: start; }
+  .sitemap-canvas { overflow: hidden; background: #eef1e4; border-radius: var(--radius); box-shadow: var(--shadow); }
+  .sitemap-canvas svg { display: block; width: 100%; height: auto; }
+  .sm-road { fill: none; stroke: #d9cba7; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+  .sm-trail { fill: none; stroke: #b49a6a; stroke-width: .6; stroke-dasharray: 1.5 1.2; }
+  .sm-zone { font-size: 3.2px; fill: #8aa36a; text-anchor: middle; letter-spacing: .4px; }
+  .sm-lake { font-size: 4.5px; font-weight: 700; fill: #fff; text-anchor: middle; letter-spacing: 1px; }
+  .sm-label { font-size: 2.6px; fill: #6e6650; text-anchor: middle; font-weight: 700; }
+  .sm-fac rect { fill: #fff; stroke: #8b8065; stroke-width: .35; }
+  .sm-fac text { font-size: 2.3px; fill: #4c4433; text-anchor: middle; font-weight: 700; }
+  .sm-fac-parking rect, .sm-fac-parking2 rect { fill: #e4e2dc; }
+  .sm-fac-office rect { fill: #fdf1dc; stroke: var(--amber-dark); }
+  .sm-plot { cursor: pointer; outline: none; }
+  .sm-plot rect, .sm-plot circle { stroke: #fff; stroke-width: .5; transition: opacity .2s, stroke .2s; }
+  .sm-a rect { fill: var(--area-a); } .sm-b rect { fill: var(--area-b); } .sm-c rect { fill: var(--area-c); }
+  .sm-d .sm-deck { fill: #b98b5a; } .sm-d .sm-dome { fill: #fbf6ea; stroke: var(--area-d); stroke-width: .6; }
+  .sm-plot text { font-family: "Josefin Sans", sans-serif; font-size: 2.5px; font-weight: 700; fill: #fff; text-anchor: middle; pointer-events: none; }
+  .sm-d text { fill: #6b4a1e; font-size: 2.2px; }
+  .sm-plot:hover rect, .sm-plot:focus-visible rect { stroke: var(--night); stroke-width: .7; }
+  .sm-plot.is-active rect, .sm-plot.is-current rect, .sm-plot.is-active .sm-dome { stroke: var(--amber); stroke-width: 1.1; }
+  .sm-plot.is-dim { opacity: .35; }
+  .sm-plot.is-taken { cursor: not-allowed; }
+  .sm-plot.is-taken rect { fill: #c9c5b8 !important; }
+  .sm-plot.is-taken text { fill: #8b8676; }
+  .sm-plot.is-picked rect { fill: var(--amber) !important; stroke: var(--night); stroke-width: 1; }
+  .sm-compass path { fill: #6e6650; } .sm-compass text { font-size: 2.6px; text-anchor: middle; fill: #6e6650; font-weight: 700; }
+  .sm-scale path { stroke: #6e6650; stroke-width: .4; fill: none; } .sm-scale text { font-size: 2.3px; text-anchor: middle; fill: #6e6650; }
+  .sm-legend { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 4px 0 0; padding: 0; list-style: none; font-size: .8rem; color: var(--muted); }
+  .sm-legend-road, .sm-legend-trail { display: inline-block; width: 22px; margin-right: 6px; vertical-align: middle; border-top: 5px solid #d9cba7; }
+  .sm-legend-trail { border-top: 2px dashed #b49a6a; }
+  .sitemap-panel { padding: 22px; background: var(--white); border-radius: var(--radius); box-shadow: var(--shadow); }
+  .sm-hint { margin: 0; color: var(--muted); font-size: .9rem; }
+  .sm-type { margin: 0; font-size: .82rem; font-weight: 700; color: var(--forest); }
+  .sm-id { margin: 2px 0 6px; font-family: "Josefin Sans", "Zen Kaku Gothic New", sans-serif; font-size: 1.6rem; color: var(--forest); }
+  .sm-view { margin: 0 0 12px; font-size: .9rem; }
+  .sm-spec { display: grid; grid-template-columns: auto 1fr; gap: 0 14px; margin: 0 0 12px; font-size: .88rem; }
+  .sm-spec dt, .sm-spec dd { margin: 0; padding: 6px 0; border-bottom: 1px dashed var(--line); }
+  .sm-spec dt { font-weight: 700; color: var(--muted); }
+  .sm-spec dd { font-weight: 700; }
+  .sm-btns { margin-top: 14px; }
+  @media (max-width: 900px) { .sitemap-info { grid-template-columns: 1fr; } }
+</style>
