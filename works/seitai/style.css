@@ -410,3 +410,62 @@ img, svg { display: block; max-width: 100%; }
   }
   .fixed-cta .btn { padding: 12px; }
 }
+
+/* Web予約フォーム */
+.web-reserve { margin-top: 40px; padding-top: 36px; text-align: left; border-top: 1px dashed #d9d2c3; }
+.web-reserve h3 { margin: 0 0 6px; text-align: center; font-size: 1.25rem; }
+.web-reserve-lead { margin: 0 0 24px; text-align: center; font-size: .9rem; color: var(--muted); }
+.reserve-form, .web-reserve .flow-confirm { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.reserve-form .field { display: grid; gap: 6px; }
+.reserve-form .field-wide { grid-column: 1 / -1; }
+.field-label { font-size: .9rem; font-weight: 700; }
+.field-label em { margin-left: 6px; padding: 0 6px; font-size: .72rem; font-style: normal; color: #fff; background: var(--accent); border-radius: 3px; }
+.reserve-form input[type="text"], .reserve-form input[type="tel"], .reserve-form input[type="date"], .reserve-form select, .reserve-form textarea {
+  width: 100%; padding: 12px 14px; font: inherit; font-size: 16px; color: inherit;
+  background: #faf8f3; border: 1px solid #ddd5c4; border-radius: 10px;
+}
+.reserve-form input:focus, .reserve-form select:focus, .reserve-form textarea:focus { outline: 2px solid var(--green); outline-offset: 1px; background: #fff; }
+.checks { display: flex; flex-wrap: wrap; gap: 8px; }
+.checks label { display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; font-size: .88rem; background: #faf8f3; border: 1px solid #ddd5c4; border-radius: 999px; cursor: pointer; }
+.checks input { accent-color: var(--green); }
+.checks label:has(input:checked) { border-color: var(--green); background: #eef4ee; }
+.btn-submit { width: 100%; justify-content: center; }
+.form-result { margin: 0; font-weight: 700; text-align: center; }
+.form-result.is-error { color: #c0392b; }
+@media (max-width: 640px) { .reserve-form { grid-template-columns: 1fr; } .reserve-box { padding: 36px 18px; } }
+
+/* 下層ページ（プライバシーポリシー・送信完了） */
+.sub-head { padding: 64px 0 40px; text-align: center; background: var(--cream); }
+.sub-head h1 { margin: 0; font-size: clamp(1.5rem, 3vw, 2rem); }
+.doc { max-width: 760px; padding-top: 48px; padding-bottom: 80px; }
+.doc h2 { margin: 36px 0 10px; font-size: 1.1rem; }
+.doc p, .doc li { font-size: .95rem; }
+.thanks-box { max-width: 620px; margin: 0 auto; padding: 48px 28px; text-align: center; background: #fff; border-radius: 24px; }
+.thanks-box h1 { margin: 0 0 12px; font-size: 1.5rem; }
+.thanks-box .hero-buttons { justify-content: center; margin-top: 28px; }
+
+/* フッター（事業者情報・リンク） */
+.footer-inner { display: grid; gap: 10px; justify-items: center; }
+.footer-name { margin: 0; font-size: 1rem; font-weight: 700; }
+.footer-info { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 20px; margin: 0; }
+.footer-info div { display: flex; gap: 6px; }
+.footer-info dt { opacity: .7; white-space: nowrap; }
+.footer-info dd { margin: 0; }
+.footer-links { display: flex; gap: 20px; margin: 4px 0 0; }
+.footer-links a { color: inherit; }
+.footer-copy { margin: 0; font-size: .72rem; opacity: .7; }
+
+/* 下層ページ（プライバシーポリシー・送信完了） */
+.sub-head { padding: 64px 0 40px; text-align: center; }
+.sub-head h1 { margin: 0; font-size: clamp(1.5rem, 3vw, 2rem); }
+.doc { max-width: 760px; padding-top: 32px; padding-bottom: 80px; }
+.doc h2 { margin: 36px 0 10px; font-size: 1.1rem; }
+.doc p, .doc li { font-size: .95rem; line-height: 1.9; }
+.thanks-wrap { padding: 72px 20px 96px; }
+.thanks-box { max-width: 620px; margin: 0 auto; padding: 48px 28px; text-align: center; border-radius: 24px; }
+.thanks-box h1 { margin: 0 0 14px; font-size: clamp(1.3rem, 3vw, 1.6rem); }
+.thanks-box p { line-height: 1.9; }
+.thanks-box .btn { margin-top: 24px; }
+.thanks-check { width: 64px; height: 64px; margin: 0 auto 18px; }
+.thanks-box { background: #fff; }
+.sub-head { background: var(--cream); }

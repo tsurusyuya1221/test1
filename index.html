@@ -3,190 +3,176 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>サービス紹介</title>
+  <!-- TODO: 屋号・お名前が決まったら title / og:title / ヘッダー / フッターの「Portfolio」を差し替え -->
+  <title>Portfolio | Webサイト制作</title>
+  <meta name="description" content="店舗・企業のWebサイト制作ポートフォリオ。集客LP・採用LP・広告LPから、会員登録・予約システムつきの施設サイトまで。">
+  <meta property="og:title" content="Portfolio | Webサイト制作">
+  <meta property="og:description" content="集客LP・採用LP・広告LPから、会員登録・予約システムつきの施設サイトまで。">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://tsurusyuya1221.github.io/test1/assets/works/camp-pc.webp">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style1.css">
 </head>
 <body>
 
-<!-- TODO(仮): サイト名は仮です。事業者名が決まったら差し替えてください -->
-<header class="site-header">
-  <div class="inner">
-    <a class="site-name" href="#top">【仮】サイト名 Web Studio</a>
-    <nav class="site-nav">
-      <a href="#services">サービス</a>
-      <a href="#works">制作実績</a>
-      <a href="#contact">お問い合わせ</a>
+<header class="hd">
+  <div class="wrap hd-in">
+    <a class="logo" href="#top">Portfolio<span>Web Design &amp; Development</span></a>
+    <nav class="nav" aria-label="ページ内">
+      <a href="#works">Works</a>
+      <a href="#services">Services</a>
+      <a href="#process">Process</a>
+      <a class="nav-cta" href="#contact">Contact</a>
     </nav>
   </div>
 </header>
 
 <main id="top">
 
-<!-- TODO(仮): キャッチコピーは仮です -->
-<section class="hero">
-  <div class="inner">
-    <h1>【仮】成果につながるWebを、ワンストップで。</h1>
-    <p>【仮】サイト制作から集客・運用まで、6つのサービスでビジネスの成長をお手伝いします。</p>
-    <a class="hero-button" href="#contact">お問い合わせはこちら</a>
-  </div>
-</section>
-
-<section class="services" id="services">
-  <h2>サービス紹介</h2>
-  <div class="service-list">
-
-    <div class="service">
-      <h3>Webサイト制作</h3>
-      <p>レスポンシブ対応で成果につながるサイトを制作します。</p>
-      <a class="button" href="#detail-web">詳しく見る</a>
-    </div>
-
-    <div class="service">
-      <h3>EC構築</h3>
-      <p>小規模から本格運用まで対応します。</p>
-      <a class="button" href="#detail-ec">詳しく見る</a>
-    </div>
-
-    <div class="service">
-      <h3>SEO/コンテンツ</h3>
-      <p>検索順位向上のための戦略提案を行います。</p>
-      <a class="button" href="#detail-seo">詳しく見る</a>
-    </div>
-
-    <div class="service">
-      <h3>LP/広告運用</h3>
-      <p>広告効果を最大化するLPを制作します。</p>
-      <a class="button" href="#detail-lp">詳しく見る</a>
-    </div>
-
-    <div class="service">
-      <h3>ブランド設計</h3>
-      <p>一貫性のあるブランド体験を設計します。</p>
-      <a class="button" href="#detail-brand">詳しく見る</a>
-    </div>
-
-    <div class="service">
-      <h3>運用・保守</h3>
-      <p>サイト更新やセキュリティ対策までサポートします。</p>
-      <a class="button" href="#detail-support">詳しく見る</a>
-    </div>
-
-  </div>
-</section>
-
-<section class="works" id="works">
-  <h2>制作実績</h2>
-  <p class="works-lead">実際に依頼の多い業種を想定して制作したサンプルサイトです。店舗・企業・数値はすべて架空です。</p>
-  <div class="work-list">
-
-    <a class="work" href="works/seitai/">
-      <div class="work-thumb work-thumb-seitai" aria-hidden="true"><span>整体院こもれび</span></div>
-      <div class="work-body">
-        <p class="work-tags"><span>店舗集客LP</span><span>整体・治療院</span></p>
-        <h3>整体院の集客LP</h3>
-        <p>来店予約を増やすためのLP。初回限定価格の訴求、LINE・電話予約への導線、スマホ下部の固定予約ボタンで、迷わず予約できる構成にしました。</p>
-        <p class="work-point">ターゲット：肩こり・腰痛に悩む30〜50代</p>
+  <section class="hero">
+    <div class="wrap hero-in">
+      <div class="hero-text">
+        <p class="kicker">Web Design &amp; Development</p>
+        <h1>目的から逆算した、<br><span class="nw">「使われる」</span><span class="nw">Webサイトを。</span></h1>
+        <p class="hero-lead">集客・採用・予約。サイトでいちばん達成したいことを最初に決めて、構成・デザイン・実装まで一貫して制作します。下の4つは、よくあるご依頼を想定してつくった制作サンプルです。</p>
+        <div class="hero-btns">
+          <a class="btn btn-dark" href="#works">制作実績を見る</a>
+          <a class="btn btn-line" href="#contact">相談する</a>
+        </div>
       </div>
-    </a>
-
-    <a class="work" href="works/recruit/">
-      <div class="work-thumb work-thumb-recruit" aria-hidden="true"><span>ミナト建設 RECRUIT</span></div>
-      <div class="work-body">
-        <p class="work-tags"><span>採用LP</span><span>建設業</span></p>
-        <h3>建設会社の採用LP</h3>
-        <p>未経験者の応募を増やすための採用ページ。「きつい」イメージを数字と社員の声で払拭し、会社見学から気軽に応募できる短い入力フォームを用意しました。</p>
-        <p class="work-point">ターゲット：異業種から転職を考える20〜30代</p>
+      <div class="hero-visual" aria-hidden="true">
+        <img class="hv hv-1" src="assets/works/camp-pc.webp" alt="" width="1200" height="750">
+        <img class="hv hv-2" src="assets/works/gym-sp.webp" alt="" width="480" height="1039">
+        <img class="hv hv-3" src="assets/works/seitai-sp.webp" alt="" width="480" height="1039">
       </div>
-    </a>
+    </div>
+  </section>
 
-    <a class="work" href="works/gym/">
-      <div class="work-thumb work-thumb-gym" aria-hidden="true"><span>FORMA</span></div>
-      <div class="work-body">
-        <p class="work-tags"><span>広告用LP</span><span>パーソナルジム</span></p>
-        <h3>パーソナルジムの広告LP</h3>
-        <p>Web広告から無料カウンセリングの予約につなげるLP。他の方法との比較表、返金保証、分割払いシミュレーターで、高額サービスへの不安を解消します。</p>
-        <p class="work-point">ターゲット：ダイエットに挫折経験のある30〜40代</p>
+  <section class="sec" id="works">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="kicker">Works</p>
+        <h2>制作実績</h2>
+        <p class="sec-lead">実際に依頼の多い業種を想定した制作サンプルです。店舗名・企業名・数値はすべて架空です。</p>
       </div>
-    </a>
 
-    <a class="work" href="works/camp/">
-      <div class="work-thumb work-thumb-camp" aria-hidden="true"><span>瑠璃ヶ森 CAMP FIELD</span></div>
-      <div class="work-body">
-        <p class="work-tags"><span>施設サイト</span><span>会員・予約システム</span><span>Astro</span></p>
-        <h3>キャンプ場の公式サイト（全33ページ）</h3>
-        <p>実在のキャンプ場サイトを分析して構成した、複数ページの本格的な公式サイト。会員登録（メール認証）→ 空き状況カレンダー → 区画選択 → 予約確定 → マイページでのキャンセルまで、予約の流れを一通り動かせます。スタッフ用の予約管理画面つき。</p>
-        <p class="work-point">ターゲット：週末に家族・友人とキャンプを楽しむ層／電話予約の手間を減らしたい運営者</p>
+      <article class="work work-feature">
+        <a class="work-media" href="works/camp/" aria-label="キャンプ場の公式サイトを見る">
+          <img class="wm-pc" src="assets/works/camp-pc.webp" alt="瑠璃ヶ森キャンプフィールドのトップページ（PC）" width="1200" height="750" loading="lazy">
+          <img class="wm-sp" src="assets/works/camp-sp.webp" alt="同じページのスマホ表示" width="480" height="1039" loading="lazy">
+        </a>
+        <div class="work-body">
+          <p class="work-no">01 — Facility Website</p>
+          <h3>キャンプ場の公式サイト<br><small>会員登録・予約システムつき／全60ページ</small></h3>
+          <p>実在のキャンプ場サイトを分析して構成した、複数ページの施設サイト。会員登録（メール認証）から、空き状況カレンダー、<b>実寸の場内マップでの区画選び</b>、予約確定、マイページでのキャンセルまで一通り動きます。全27区画それぞれに広さ・眺め・隣との距離・トイレまでの距離を載せ、スタッフ用の予約管理画面もつけています。</p>
+          <dl class="work-spec">
+            <div><dt>目的</dt><dd>電話予約を減らし、24時間ネットで予約を受ける</dd></div>
+            <div><dt>工夫</dt><dd>「隣との距離」「眺め」など、予約前の不安を区画ごとに数字で解消</dd></div>
+            <div><dt>技術</dt><dd>Astro／JavaScript／レスポンシブ／アクセシビリティ配慮</dd></div>
+          </dl>
+          <a class="btn btn-dark" href="works/camp/">サイトを見る</a>
+        </div>
+      </article>
+
+      <div class="work-grid">
+        <article class="work">
+          <a class="work-media" href="works/seitai/" aria-label="整体院の集客LPを見る">
+            <img class="wm-pc" src="assets/works/seitai-pc.webp" alt="整体院こもれびのLP（PC）" width="1200" height="750" loading="lazy">
+            <img class="wm-sp" src="assets/works/seitai-sp.webp" alt="同じページのスマホ表示" width="480" height="1039" loading="lazy">
+          </a>
+          <div class="work-body">
+            <p class="work-no">02 — Landing Page</p>
+            <h3>整体院の集客LP</h3>
+            <p>初回限定価格の訴求と、LINE・電話予約への短い導線。スマホ下部の固定ボタンで、読みながらいつでも予約できます。</p>
+            <ul class="work-tags"><li>店舗集客</li><li>予約導線</li><li>HTML/CSS</li></ul>
+            <a class="more" href="works/seitai/">サイトを見る</a>
+          </div>
+        </article>
+
+        <article class="work">
+          <a class="work-media" href="works/recruit/" aria-label="建設会社の採用LPを見る">
+            <img class="wm-pc" src="assets/works/recruit-pc.webp" alt="ミナト建設の採用LP（PC）" width="1200" height="750" loading="lazy">
+            <img class="wm-sp" src="assets/works/recruit-sp.webp" alt="同じページのスマホ表示" width="480" height="1039" loading="lazy">
+          </a>
+          <div class="work-body">
+            <p class="work-no">03 — Recruiting</p>
+            <h3>建設会社の採用LP</h3>
+            <p>「きつい」イメージを数字と社員の声で払拭。会社見学から気軽に応募できる、短い入力フォームを用意しました。</p>
+            <ul class="work-tags"><li>採用</li><li>応募フォーム</li><li>HTML/CSS/JS</li></ul>
+            <a class="more" href="works/recruit/">サイトを見る</a>
+          </div>
+        </article>
+
+        <article class="work">
+          <a class="work-media" href="works/gym/" aria-label="パーソナルジムの広告LPを見る">
+            <img class="wm-pc" src="assets/works/gym-pc.webp" alt="FORMAの広告LP（PC）" width="1200" height="750" loading="lazy">
+            <img class="wm-sp" src="assets/works/gym-sp.webp" alt="同じページのスマホ表示" width="480" height="1039" loading="lazy">
+          </a>
+          <div class="work-body">
+            <p class="work-no">04 — Ad Landing Page</p>
+            <h3>パーソナルジムの広告LP</h3>
+            <p>比較表・返金保証・分割払いシミュレーターで、高額サービスへの不安を解消し、無料カウンセリング予約へつなげます。</p>
+            <ul class="work-tags"><li>広告LP</li><li>料金シミュレーター</li><li>HTML/CSS/JS</li></ul>
+            <a class="more" href="works/gym/">サイトを見る</a>
+          </div>
+        </article>
       </div>
-    </a>
+    </div>
+  </section>
 
-  </div>
-</section>
+  <section class="sec sec-gray" id="services">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="kicker">Services</p>
+        <h2>できること</h2>
+      </div>
+      <ul class="svc">
+        <li><span>01</span><h3>Webサイト制作</h3><p>企業・店舗・施設の公式サイト。スマホでも読みやすいレスポンシブ対応が標準です。</p></li>
+        <li><span>02</span><h3>LP制作</h3><p>集客・採用・広告用の1ページサイト。目的の行動（予約・応募）までの導線を設計します。</p></li>
+        <li><span>03</span><h3>予約・会員機能</h3><p>空き状況カレンダー、会員登録、マイページ、管理画面など、動きのある仕組みもつくれます。</p></li>
+        <li><span>04</span><h3>構成・原稿づくり</h3><p>競合サイトを調べ、何をどの順で伝えるかを整理。原稿のたたき台からご用意します。</p></li>
+        <li><span>05</span><h3>写真・素材の準備</h3><p>写真がまだ無くても、画像生成AIで仮の写真をつくり、完成イメージを早めに共有します。</p></li>
+        <li><span>06</span><h3>公開・更新サポート</h3><p>公開作業、表示速度・検索対策の基本設定、公開後の文章や写真の差し替えに対応します。</p></li>
+      </ul>
+    </div>
+  </section>
 
-<!-- TODO(仮): 各サービスの詳しい説明は仮の文言です。内容が決まったら差し替えてください -->
-<section class="details" id="details">
-  <h2>サービス詳細</h2>
-  <div class="detail-list">
+  <section class="sec" id="process">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="kicker">Process</p>
+        <h2>制作の流れ</h2>
+      </div>
+      <ol class="flow">
+        <li><b>ヒアリング</b><p>目的・ターゲット・予算・公開時期をうかがいます。</p></li>
+        <li><b>構成・デザイン</b><p>競合を調べてページ構成を決め、デザインを共有します。</p></li>
+        <li><b>制作・確認</b><p>実際に動くページをURLでお見せし、修正を重ねます。</p></li>
+        <li><b>公開・運用</b><p>公開後の更新や改善もご相談いただけます。</p></li>
+      </ol>
+    </div>
+  </section>
 
-    <article class="detail" id="detail-web">
-      <h3>Webサイト制作</h3>
-      <p>【仮】ヒアリングで目的とターゲットを整理し、構成・デザイン・実装まで一貫して制作します。スマホ・タブレット・PCのどれで見ても読みやすいレスポンシブ対応が標準です。公開後に自分たちで更新できるよう、更新方法のご案内も行います。</p>
-      <a class="back-link" href="#services">サービス一覧に戻る</a>
-    </article>
-
-    <article class="detail" id="detail-ec">
-      <h3>EC構築</h3>
-      <p>【仮】商品数や運用体制に合わせて、ネットショップの仕組みを選定・構築します。決済・配送・在庫管理の設定から、商品ページの作り込みまでお任せいただけます。</p>
-      <a class="back-link" href="#services">サービス一覧に戻る</a>
-    </article>
-
-    <article class="detail" id="detail-seo">
-      <h3>SEO/コンテンツ</h3>
-      <p>【仮】キーワード調査と競合分析をもとに、検索で見つけてもらうための方針を立てます。記事やページの企画・執筆・改善まで、継続的にサポートします。</p>
-      <a class="back-link" href="#services">サービス一覧に戻る</a>
-    </article>
-
-    <article class="detail" id="detail-lp">
-      <h3>LP/広告運用</h3>
-      <p>【仮】広告の訴求に合わせて、問い合わせや購入につながるランディングページを制作します。広告の配信設定と効果測定を行い、数字を見ながら改善を重ねます。</p>
-      <a class="back-link" href="#services">サービス一覧に戻る</a>
-    </article>
-
-    <article class="detail" id="detail-brand">
-      <h3>ブランド設計</h3>
-      <p>【仮】事業の強みや想いを言葉に整理し、ロゴ・配色・トーンなどの指針にまとめます。Webサイトや印刷物など、どこで触れても同じ印象が伝わるように設計します。</p>
-      <a class="back-link" href="#services">サービス一覧に戻る</a>
-    </article>
-
-    <article class="detail" id="detail-support">
-      <h3>運用・保守</h3>
-      <p>【仮】テキストや画像の更新、ページ追加などの日々の作業を代行します。バックアップやセキュリティ更新を定期的に行い、安心して使える状態を保ちます。</p>
-      <a class="back-link" href="#services">サービス一覧に戻る</a>
-    </article>
-
-  </div>
-</section>
-
-<!-- TODO(仮): 連絡先はすべて仮です。決まったら差し替えてください -->
-<section class="contact" id="contact">
-  <h2>お問い合わせ</h2>
-  <p>ご相談・お見積もりはお気軽にご連絡ください。</p>
-  <dl class="contact-list">
-    <dt>事業者名</dt>
-    <dd>【仮】〇〇〇〇（事業者名）</dd>
-    <dt>メール</dt>
-    <dd>【仮】info@example.com</dd>
-    <dt>電話</dt>
-    <dd>【仮】000-0000-0000（受付 平日10:00〜18:00）</dd>
-    <dt>所在地</dt>
-    <dd>【仮】〒000-0000 〇〇県〇〇市〇〇 0-0-0</dd>
-  </dl>
-</section>
+  <section class="cta" id="contact">
+    <div class="wrap cta-in">
+      <div>
+        <p class="kicker">Contact</p>
+        <h2>サイトづくりのご相談はお気軽に。</h2>
+        <p>「何から決めればいいかわからない」段階でも大丈夫です。目的の整理からお手伝いします。</p>
+      </div>
+      <!-- TODO: 実際の連絡先（メールアドレス・問い合わせフォーム・SNSなど）に差し替え -->
+      <a class="btn btn-white" href="mailto:info@example.com">メールで相談する</a>
+    </div>
+  </section>
 
 </main>
 
-<!-- TODO(仮): フッターの事業者名は仮です -->
-<footer class="site-footer">
-  <p>&copy; 2026 【仮】〇〇〇〇（事業者名）</p>
+<footer class="ft">
+  <div class="wrap ft-in">
+    <p class="logo">Portfolio</p>
+    <p>&copy; 2026 Portfolio. 制作サンプル内の店舗・企業・人物・数値はすべて架空です。</p>
+  </div>
 </footer>
 
 </body>

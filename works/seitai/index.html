@@ -6,6 +6,15 @@
   <title>整体院こもれび｜肩こり・腰痛の根本改善（制作サンプル）</title>
   <meta name="description" content="【ポートフォリオ用の架空サイト】慢性的な肩こり・腰痛・骨盤のゆがみにお悩みの方へ。完全予約制・個室の整体院こもれび。初回限定2,980円。">
   <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#5f8b6e">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%228%22 fill=%22%235f8b6e%22/%3E%3C/svg%3E">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="整体院こもれび｜肩こり・腰痛の根本改善（制作サンプル）">
+  <meta property="og:description" content="慢性的な肩こり・腰痛・骨盤のゆがみにお悩みの方へ。完全予約制・個室の整体院こもれび。初回限定2,980円。">
+  <meta property="og:url" content="https://tsurusyuya1221.github.io/test1/works/seitai/">
+  <meta property="og:image" content="https://tsurusyuya1221.github.io/test1/works/seitai/og.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "HealthAndBeautyBusiness", "name": "整体院こもれび（架空）", "description": "肩こり・腰痛・骨盤のゆがみの根本改善を目指す完全予約制の整体院（ポートフォリオ用の架空店舗）", "telephone": "000-0000-0000", "priceRange": "初回2,980円〜", "openingHoursSpecification": [{"@type": "OpeningHoursSpecification", "dayOfWeek": ["Monday", "Tuesday", "Thursday", "Friday", "Saturday", "Sunday"], "opens": "10:00", "closes": "20:00"}], "address": {"@type": "PostalAddress", "addressCountry": "JP", "addressLocality": "〇〇市"}}</script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700&family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet">
@@ -219,10 +228,41 @@
         <h2>まずは初回体験 <span>2,980円</span> から</h2>
         <p>「こんな症状でも大丈夫？」というご相談だけでもお気軽にどうぞ。</p>
         <div class="hero-buttons">
-          <a class="btn btn-line" href="#reserve">LINEで24時間予約</a>
+          <!-- TODO: LINE公式アカウントの友だち追加URL（https://lin.ee/xxxx）に差し替え -->
+          <a class="btn btn-line" href="#web-reserve">LINEで24時間予約</a>
           <a class="btn btn-tel" href="tel:000-0000-0000">電話で予約 000-0000-0000</a>
         </div>
         <p class="reserve-time">受付時間 10:00〜20:00（最終受付 19:00）／ 定休日 水曜</p>
+
+        <div class="web-reserve" id="web-reserve">
+          <h3>Webで予約をリクエスト</h3>
+          <p class="web-reserve-lead">ご希望の日時を送っていただければ、当院から確定のご連絡をします（24時間受付）。</p>
+          <form class="reserve-form" id="reserve-form" novalidate data-flow data-thanks="thanks.html">
+            <label class="field"><span class="field-label">お名前 <em>必須</em></span><input type="text" name="name" autocomplete="name" required placeholder="例）山田 花子"></label>
+            <label class="field"><span class="field-label">電話番号 <em>必須</em></span><input type="tel" name="tel" autocomplete="tel" inputmode="tel" required pattern="[0-9\-]{10,13}" placeholder="例）09012345678"></label>
+            <label class="field"><span class="field-label">第1希望日 <em>必須</em></span><input type="date" name="date" required></label>
+            <label class="field"><span class="field-label">希望の時間帯 <em>必須</em></span>
+              <select name="time" required>
+                <option value="">選択してください</option>
+                <option>10:00〜12:00</option><option>12:00〜15:00</option><option>15:00〜17:00</option><option>17:00〜19:00</option>
+              </select>
+            </label>
+            <div class="field field-wide"><span class="field-label">お悩みの症状</span>
+              <div class="checks">
+                <label><input type="checkbox" name="symptom" value="肩こり">肩こり</label>
+                <label><input type="checkbox" name="symptom" value="腰痛">腰痛</label>
+                <label><input type="checkbox" name="symptom" value="頭痛">頭痛</label>
+                <label><input type="checkbox" name="symptom" value="骨盤・姿勢">骨盤・姿勢</label>
+                <label><input type="checkbox" name="symptom" value="産後の不調">産後の不調</label>
+                <label><input type="checkbox" name="symptom" value="その他">その他</label>
+              </div>
+            </div>
+            <label class="field field-wide"><span class="field-label">ご質問など</span><textarea name="message" rows="3" placeholder="「こんな症状でも大丈夫？」などお気軽に"></textarea></label>
+            <label class="flow-agree field-wide"><input type="checkbox" name="agree" required> <span><a href="privacy.html" target="_blank" rel="noopener">プライバシーポリシー</a>に同意する</span></label>
+            <button class="btn btn-tel btn-submit field-wide" type="submit">確認画面へ進む</button>
+            <p class="form-result field-wide" role="status" aria-live="polite"></p>
+          </form>
+        </div>
       </div>
     </div>
   </section>
@@ -256,7 +296,12 @@
 </main>
 
 <footer class="footer">
-  <p>&copy; 整体院こもれび（架空）／ Portfolio sample</p>
+  <div class="wrap footer-inner">
+    <p class="footer-name">整体院こもれび（架空）</p>
+    <dl class="footer-info"><div><dt>所在地</dt><dd>〒000-0000 〇〇市〇〇町1-2-3（〇〇駅 徒歩3分）</dd></div><div><dt>電話</dt><dd>000-0000-0000</dd></div><div><dt>受付</dt><dd>10:00〜20:00／水曜定休</dd></div></dl>
+    <p class="footer-links"><a href="privacy.html">プライバシーポリシー</a><a href="../../">制作実績に戻る</a></p>
+    <p class="footer-copy">&copy; 2026 整体院こもれび（架空）／ Portfolio sample（店舗・企業・人物・数値はすべて架空です）</p>
+  </div>
 </footer>
 
 <div class="fixed-cta">
@@ -264,5 +309,13 @@
   <a class="btn btn-tel" href="tel:000-0000-0000">電話予約</a>
 </div>
 
+<script>
+  // 希望日は明日以降（当日はお電話で）
+  (function () {
+    var d = new Date(); d.setDate(d.getDate() + 1);
+    document.querySelector('#reserve-form [name="date"]').min = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  })();
+</script>
+<script src="form.js"></script>
 </body>
 </html>
