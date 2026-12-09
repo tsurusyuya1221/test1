@@ -438,9 +438,10 @@ h1, h2, h3 {
 
 .work-thumb-camp {
   color: #f6e7c1;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.6);
   background:
-    radial-gradient(circle at 80% 25%, #f6e7c1 0 5%, transparent 5.5%),
-    linear-gradient(180deg, transparent 62%, #1f3b2d 62%),
+    linear-gradient(rgba(8, 16, 26, 0.35), rgba(8, 16, 26, 0.35)),
+    url("works/camp/images/hero.webp") center / cover,
     linear-gradient(180deg, #0d1b2e, #2f4766);
 }
 
