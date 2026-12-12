@@ -3,9 +3,16 @@ import Base from '../layouts/Base.astro';
 import PageHead from '../components/PageHead.astro';
 import Breadcrumb from '../components/Breadcrumb.astro';
 import Photo from '../components/Photo.astro';
+import SiteMap from '../components/SiteMap.astro';
 import { OPTIONS } from '../data/camp.js';
 import { u } from '../lib/url.js';
 const groups = [...new Set(OPTIONS.map((o) => o.group))];
+const FAC = [
+  { photo: 'facility-parking', title: '駐車場', en: 'Parking', lead: '舗装済み・区画線あり。Cエリアとグランピングの方はこちらに停めます。', points: ['第1駐車場 20台／第2駐車場 10台', '管理棟から徒歩1分', '2台目は1台500円／泊', 'A・Bエリアは区画に横付けできます'] },
+  { photo: 'facility-toilet', title: 'トイレ', en: 'Toilet', lead: '場内4か所。すべて水洗・洋式・温水洗浄便座で、毎日2回清掃しています。', points: ['管理棟・中央炊事棟・西炊事棟・湖畔の4か所', 'どの区画からも徒歩1分以内', 'バリアフリートイレ（管理棟）', '夜は足元灯が点灯'] },
+  { photo: 'facility-kitchen', title: '炊事棟', en: 'Kitchen', lead: '屋根付きのシンクでお湯が出ます。冬でも食器洗いがつらくありません。', points: ['中央・西の2棟（シンク各8口）', '給湯あり・洗剤とスポンジ常備', '夜間照明あり', '生ゴミはゴミステーションへ'] },
+  { photo: 'facility-shower', title: 'シャワー', en: 'Shower', lead: '管理棟の中にある個室の温水シャワー。24時間使えます。', points: ['個室4室（うち1室は家族用）', '5分300円（コイン式）', 'シャンプー・ボディソープ備え付け', 'ドライヤーは脱衣所に2台'] },
+];
 const yen = (n) => n.toLocaleString('ja-JP') + '円';
 ---
 <Base title="設備・レンタル" description="管理棟・売店、温水シャワー、炊事棟などの場内設備と、テント・焚き火台などのレンタル、食材セット。">
@@ -20,14 +27,44 @@ const yen = (n) => n.toLocaleString('ja-JP') + '円';
         <ul class="fac-list">
           <li><b>管理棟・売店</b>8:00〜18:00。薪・炭・氷・調味料・地元食材</li>
           <li><b>温水シャワー</b>5分300円（コイン式）・24時間</li>
-          <li><b>水洗トイレ</b>洋式・温水洗浄便座・バリアフリートイレあり</li>
-          <li><b>炊事棟</b>3か所。お湯が出ます</li>
+          <li><b>水洗トイレ</b>4か所。洋式・温水洗浄便座</li>
+          <li><b>炊事棟</b>2棟。お湯が出ます</li>
           <li><b>ゴミステーション</b>分別すれば回収します</li>
           <li><b>Wi-Fi</b>管理棟周辺のみ</li>
           <li><b>AED</b>管理棟に設置</li>
           <li><b>コインランドリー</b>洗濯・乾燥機各2台</li>
         </ul>
       </div>
+    </div>
+  </section>
+
+  <section class="section bg-cream" id="photos">
+    <div class="wrap">
+      <p class="eyebrow center">Photos</p>
+      <h2 class="title center">駐車場・トイレ・炊事棟の様子</h2>
+      <p class="title-lead center">はじめての方がいちばん気にされる水まわりと駐車場を、写真と数字でご紹介します。</p>
+      <div class="fac-cards">
+        {FAC.map((f) => (
+          <article class="fac-card">
+            <Photo name={f.photo} alt={`${f.title}の様子`} ratio="4 / 3" />
+            <div class="fac-body">
+              <p class="fac-en">{f.en}</p>
+              <h3>{f.title}</h3>
+              <p class="fac-lead">{f.lead}</p>
+              <ul>{f.points.map((pt) => <li>{pt}</li>)}</ul>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="map">
+    <div class="wrap">
+      <p class="eyebrow center">Map</p>
+      <h2 class="title center">設備と区画の位置</h2>
+      <p class="title-lead center">区画を押すと、いちばん近いトイレ・炊事場までの距離がわかります。</p>
+      <SiteMap id="facmap" />
     </div>
   </section>
 
@@ -53,6 +90,18 @@ const yen = (n) => n.toLocaleString('ja-JP') + '円';
   .fac-list li { padding: 14px; font-size: .85rem; color: var(--muted); background: var(--white); border: 1px solid var(--line); border-radius: 10px; }
   .fac-list b { display: block; font-size: 1rem; color: var(--forest); }
   .rent { margin-bottom: 24px; }
+  .fac-cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px; }
+  .fac-card { display: grid; grid-template-columns: 46% 1fr; overflow: hidden; background: var(--white); border-radius: var(--radius); box-shadow: var(--shadow); }
+  .fac-card :global(.photo) { height: 100%; margin: 0; aspect-ratio: auto !important; min-height: 220px; }
+  .fac-card :global(.photo img) { height: 100%; object-fit: cover; }
+  .fac-body { padding: 20px 22px; }
+  .fac-en { margin: 0; font-family: "Josefin Sans", sans-serif; font-size: .72rem; letter-spacing: .16em; color: var(--amber-dark); text-transform: uppercase; }
+  .fac-body h3 { margin: 2px 0 8px; font-size: 1.2rem; color: var(--forest); }
+  .fac-lead { margin: 0 0 10px; font-size: .88rem; }
+  .fac-body ul { margin: 0; padding-left: 1.1em; font-size: .82rem; color: var(--muted); }
+  .fac-body li + li { margin-top: 3px; }
+  @media (max-width: 1000px) { .fac-cards { grid-template-columns: 1fr; } }
+  @media (max-width: 560px) { .fac-card { grid-template-columns: 1fr; } .fac-card :global(.photo) { aspect-ratio: 4 / 3 !important; min-height: 0; } }
   .rent tbody th { white-space: normal; background: var(--white); font-weight: 400; }
   @media (max-width: 760px) { .fac-list { grid-template-columns: 1fr; } }
 </style>

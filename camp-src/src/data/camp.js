@@ -29,9 +29,9 @@ export const SITE_TYPES = [
     name: '湖畔プレミアムサイト',
     short: '湖畔プレミアム',
     catch: '湖に面した特等席で、朝霧と星空をひとりじめ。',
-    description: '全区画が湖に面した、瑠璃ヶ森でいちばん人気のエリアです。大型テントとタープを張っても余裕のある10m四方。電源と専用の水道が付いているので、小さなお子さま連れでも快適に過ごせます。',
+    description: '全6区画すべてが湖に面した、瑠璃ヶ森でいちばん人気のエリアです。大型テントとタープを張っても余裕のある10m四方。電源と専用の水道が付いているので、小さなお子さま連れでも快適に過ごせます。',
     size: '10m×10m',
-    plots: 8,
+    plots: 6,
     capacity: 6,
     car: true,
     power: true,
@@ -50,20 +50,20 @@ export const SITE_TYPES = [
     name: '森のオートサイト（電源付）',
     short: '森のオート',
     catch: 'カラマツの木漏れ日に包まれる、はじめての方にもおすすめのサイト。',
-    description: '管理棟や駐車場に近く、炊事棟・トイレへの移動もラクなエリアです。区画のまわりに木々を残しているので、となりのサイトとほどよい距離感があります。B-17〜B-24はペット同伴OKの区画です。',
+    description: '管理棟や駐車場に近く、炊事棟・トイレへの移動もラクなエリアです。区画のまわりに木々を残しているので、となりのサイトとほどよい距離感があります。奥の列（B-07〜B-10）はペット同伴OKの区画です。',
     size: '8m×8m',
-    plots: 24,
+    plots: 10,
     capacity: 6,
     car: true,
     power: true,
     water: false,
     pet: true,
-    petPlots: ['B-17', 'B-18', 'B-19', 'B-20', 'B-21', 'B-22', 'B-23', 'B-24'],
+    petPlots: ['B-07', 'B-08', 'B-09', 'B-10'],
     weekday: 4400,
     holiday: 5500,
-    features: ['AC電源（1500Wまで）', '車1台乗り入れ可', '管理棟まで徒歩1分', 'ペット可区画あり（B-17〜24）'],
+    features: ['AC電源（1500Wまで）', '車1台乗り入れ可', '管理棟まで徒歩1分', 'ペット可区画あり（B-07〜10）'],
     near: '管理棟・駐車場・トイレ',
-    notes: ['ペット同伴はB-17〜B-24のみです。リードの使用をお願いします。'],
+    notes: ['ペット同伴はB-07〜B-10のみです。リードの使用をお願いします。'],
     color: 'b',
   },
   {
@@ -74,7 +74,7 @@ export const SITE_TYPES = [
     catch: '一面の芝生に、テントひとつ。身軽なキャンプを。',
     description: '車は専用駐車場に停め、無料のリヤカーで荷物を運ぶスタイルです。区画は芝生で寝心地がよく、ソロキャンプやツーリングの方に人気です。',
     size: '6m×7m',
-    plots: 16,
+    plots: 8,
     capacity: 4,
     car: false,
     power: false,
@@ -96,7 +96,7 @@ export const SITE_TYPES = [
     catch: 'テントがなくても大丈夫。手ぶらで泊まれる、湖畔のドーム。',
     description: 'ベッド・寝具・エアコン付きのドームテントです。ウッドデッキにはBBQグリルを備え、夕食のBBQ食材と朝食がセットになっています。キャンプ道具を持っていない方や、はじめてのアウトドアにおすすめです。',
     size: '1棟（ウッドデッキ付）',
-    plots: 4,
+    plots: 3,
     capacity: 4,
     car: false,
     power: true,
@@ -116,10 +116,7 @@ export const SITE_TYPES = [
 export const siteById = (id) => SITE_TYPES.find((s) => s.id === id);
 
 // 区画番号の一覧（例：A-01〜A-08）
-export function plotsOf(typeId) {
-  const t = siteById(typeId);
-  return Array.from({ length: t.plots }, (_, i) => `${t.id}-${String(i + 1).padStart(2, '0')}`);
-}
+export { plotIdsOf as plotsOf } from './plots.js';
 
 // オプション（レンタル・食材）
 export const OPTIONS = [
@@ -212,7 +209,7 @@ export const FAQ = [
   {
     group: 'ペット・お子さま',
     items: [
-      ['ペットと泊まれますか？', 'Bエリアの一部区画（B-17〜B-24）でペット同伴が可能です。リードの使用をお願いします。'],
+      ['ペットと泊まれますか？', 'Bエリアの一部区画（B-07〜B-10）でペット同伴が可能です。リードの使用をお願いします。'],
       ['子ども向けの遊び場はありますか？', '芝生広場と小川の浅瀬で遊べます。夏休み期間は虫取りや木工のワークショップも開催します。'],
     ],
   },

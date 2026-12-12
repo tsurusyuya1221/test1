@@ -5,13 +5,17 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { u } from '../lib/url.js';
 
-const { name, alt, ratio = '4 / 3', class: cls = '', eager = false } = Astro.props;
+const { name, alt, ratio = '4 / 3', class: cls = '', eager = false, fallback = '' } = Astro.props;
 const dir = path.join(process.cwd(), 'public', 'images');
-const file = ['webp', 'jpg', 'jpeg', 'png'].map((ext) => `${name}.${ext}`).find((f) => fs.existsSync(path.join(dir, f)));
+const find = (n) => ['webp', 'jpg', 'jpeg', 'png'].map((ext) => `${n}.${ext}`).find((f) => fs.existsSync(path.join(dir, f)));
+// 画像がまだ無いときは fallback（代わりの写真）を使い、それも無ければイラストを表示
+const own = find(name);
+const file = own || (fallback && find(fallback));
+const isSub = !own && !!file;
 ---
 <figure class={`photo ${cls}`} style={`aspect-ratio: ${ratio}`}>
   {file ? (
-    <img src={u(`images/${file}`)} alt={alt} loading={eager ? 'eager' : 'lazy'} decoding="async" />
+    <img src={u(`images/${file}`)} alt={alt} loading={eager ? 'eager' : 'lazy'} decoding="async" data-sub={isSub ? name : undefined} />
   ) : (
     <div class={`ph ph-${name}`} role="img" aria-label={`${alt}（イメージ図）`}></div>
   )}

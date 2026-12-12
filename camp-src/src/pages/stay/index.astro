@@ -3,13 +3,14 @@ import Base from '../../layouts/Base.astro';
 import PageHead from '../../components/PageHead.astro';
 import Breadcrumb from '../../components/Breadcrumb.astro';
 import SiteCard from '../../components/SiteCard.astro';
-import CampMap from '../../components/CampMap.astro';
+import SiteMap from '../../components/SiteMap.astro';
+import PlotTable from '../../components/PlotTable.astro';
 import { SITE_TYPES } from '../../data/camp.js';
 import { u } from '../../lib/url.js';
 const yen = (n) => n.toLocaleString('ja-JP') + '円';
 ---
 <Base title="泊まる・サイト一覧" description="湖畔プレミアム、森のオート、芝生のテント、グランピングドーム。瑠璃ヶ森キャンプフィールドの4つのエリアと場内マップ。" current="stay/">
-  <PageHead en="Stay" title="泊まる" lead="全区画、区画番号を指定してご予約いただけます。過ごし方にあわせてエリアをお選びください。" photo="site-a" />
+  <PageHead en="Stay" title="泊まる" lead="全27区画。区画ごとの広さ・眺め・隣との距離まで確かめて、区画番号を指定して予約できます。" photo="site-a" />
   <Breadcrumb items={[{ label: '泊まる' }]} />
 
   <section class="section">
@@ -22,8 +23,22 @@ const yen = (n) => n.toLocaleString('ja-JP') + '円';
     <div class="wrap">
       <p class="eyebrow center">Map</p>
       <h2 class="title center">場内マップ</h2>
-      <p class="title-lead center">エリアを押すと、区画番号や近くの設備が表示されます。</p>
-      <CampMap />
+      <p class="title-lead center">実際の配置と縮尺で描いています。区画を押すと、広さ・眺め・隣との距離・トイレまでの距離がわかります。</p>
+      <SiteMap />
+    </div>
+  </section>
+
+  <section class="section" id="plots">
+    <div class="wrap">
+      <p class="eyebrow center">All plots</p>
+      <h2 class="title center">全区画の一覧</h2>
+      <p class="title-lead center">「静かに過ごしたい」「湖が見たい」「トイレが近いほうがいい」。気になる条件で区画を選べます。</p>
+      <div class="pt-points">
+        <div><b>区画のあいだは最低6m</b><p>となりのテントの話し声が気になりにくいよう、区画のあいだに木や芝生のスペースを残しています。</p></div>
+        <div><b>区画はロープと木杭で区切り</b><p>区画の四隅に木杭を立てています。はみ出さずに設営できるよう、広さは実測値で掲載しています。</p></div>
+        <div><b>距離は道なりの目安</b><p>トイレ・炊事場までの距離は、場内の道を歩いた場合のおおよその距離です。</p></div>
+      </div>
+      <PlotTable />
     </div>
   </section>
 
@@ -51,5 +66,10 @@ const yen = (n) => n.toLocaleString('ja-JP') + '円';
 </Base>
 <style>
   .compare { min-width: 760px; }
+  .pt-points { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 28px; }
+  .pt-points div { padding: 18px 20px; background: var(--white); border-radius: var(--radius); box-shadow: var(--shadow); }
+  .pt-points b { color: var(--forest); }
+  .pt-points p { margin: 4px 0 0; font-size: .88rem; color: var(--muted); }
+  @media (max-width: 760px) { .pt-points { grid-template-columns: 1fr; } }
   .compare th a { text-decoration: none; font-weight: 700; color: var(--forest); }
 </style>

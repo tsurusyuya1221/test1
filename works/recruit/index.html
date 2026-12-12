@@ -6,6 +6,15 @@
   <title>施工管理スタッフ募集｜株式会社ミナト建設 採用サイト（制作サンプル）</title>
   <meta name="description" content="【ポートフォリオ用の架空サイト】未経験から施工管理へ。年間休日125日・資格取得全額支援。株式会社ミナト建設の採用LP。">
   <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#13284a">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%228%22 fill=%22%2313284a%22/%3E%3C/svg%3E">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="施工管理スタッフ募集｜株式会社ミナト建設 採用サイト（制作サンプル）">
+  <meta property="og:description" content="未経験から施工管理スタッフへ。年間休日125日・資格取得全額支援。会社見学から気軽に応募できます。">
+  <meta property="og:url" content="https://tsurusyuya1221.github.io/test1/works/recruit/">
+  <meta property="og:image" content="https://tsurusyuya1221.github.io/test1/works/recruit/og.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "JobPosting", "title": "施工管理スタッフ（未経験歓迎）", "description": "学校・病院・マンションなどの建築現場で、工程・品質・安全を管理するお仕事です。資格取得は全額会社負担。（ポートフォリオ用の架空求人）", "datePosted": "2026-11-01", "employmentType": "FULL_TIME", "hiringOrganization": {"@type": "Organization", "name": "株式会社ミナト建設（架空）"}, "jobLocation": {"@type": "Place", "address": {"@type": "PostalAddress", "addressCountry": "JP", "addressLocality": "〇〇市"}}, "baseSalary": {"@type": "MonetaryAmount", "currency": "JPY", "value": {"@type": "QuantitativeValue", "minValue": 260000, "unitText": "MONTH"}}}</script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700;900&family=Oswald:wght@500;700&display=swap" rel="stylesheet">
@@ -222,7 +231,7 @@
     <div class="wrap">
       <h2 class="title title-light"><span>ENTRY</span>30秒でかんたん応募</h2>
       <p class="entry-lead">「まずは話を聞いてみたい」だけでも大歓迎です。担当者から2営業日以内にご連絡します。</p>
-      <form class="entry-form" id="entry-form" novalidate>
+      <form class="entry-form" id="entry-form" novalidate data-flow data-thanks="thanks.html">
         <div class="field">
           <span class="field-label">ご希望 <em>必須</em></span>
           <div class="radio-group">
@@ -249,7 +258,8 @@
           <span class="field-label">ご質問など</span>
           <textarea name="message" rows="3" placeholder="気になることがあればご自由にどうぞ"></textarea>
         </label>
-        <button class="btn btn-primary btn-submit" type="submit">この内容で送信する</button>
+        <label class="flow-agree"><input type="checkbox" name="agree" required> <span><a href="privacy.html" target="_blank" rel="noopener">プライバシーポリシー</a>に同意する</span></label>
+        <button class="btn btn-primary btn-submit" type="submit">確認画面へ進む</button>
         <p class="form-result" role="status" aria-live="polite"></p>
       </form>
     </div>
@@ -258,28 +268,17 @@
 </main>
 
 <footer class="footer">
-  <p>株式会社ミナト建設（架空）／ Portfolio sample</p>
+  <div class="wrap footer-inner">
+    <p class="footer-name">株式会社ミナト建設（架空）</p>
+    <dl class="footer-info"><div><dt>所在地</dt><dd>〒000-0000 〇〇市港町1-2-3</dd></div><div><dt>採用担当</dt><dd>総務部 採用チーム</dd></div><div><dt>電話</dt><dd>000-0000-0000（平日9:00〜18:00）</dd></div></dl>
+    <p class="footer-links"><a href="privacy.html">プライバシーポリシー</a><a href="../../">制作実績に戻る</a></p>
+    <p class="footer-copy">&copy; 2026 株式会社ミナト建設（架空）／ Portfolio sample（店舗・企業・人物・数値はすべて架空です）</p>
+  </div>
 </footer>
 
 <a class="fixed-entry" href="#entry">応募する</a>
 
-<script>
-  // デモ用：実際には送信せず、入力チェックだけを行う
-  document.getElementById('entry-form').addEventListener('submit', function (e) {
-    e.preventDefault();
-    var result = this.querySelector('.form-result');
-    var invalid = this.querySelector(':invalid');
-    if (invalid) {
-      result.textContent = 'お名前と電話番号（数字10〜13桁）を入力してください。';
-      result.className = 'form-result is-error';
-      invalid.focus();
-      return;
-    }
-    result.textContent = '送信ありがとうございました！（これは制作サンプルのため、実際には送信されていません）';
-    result.className = 'form-result is-success';
-    this.reset();
-  });
-</script>
+<script src="form.js"></script>
 
 </body>
 </html>

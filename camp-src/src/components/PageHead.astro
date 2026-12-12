@@ -1,10 +1,10 @@
 ---
 // 下層ページの見出しエリア（英字ラベル・ページ名・リード文・背景写真）
 import Photo from './Photo.astro';
-const { en, title, lead, photo } = Astro.props;
+const { en, title, lead, photo, fallback = '' } = Astro.props;
 ---
 <header class="page-head">
-  {photo && <Photo name={photo} alt="" ratio="auto" class="page-head-bg" eager />}
+  {photo && <Photo name={photo} fallback={fallback} alt="" ratio="auto" class="page-head-bg" eager />}
   <div class="wrap page-head-inner">
     <p class="eyebrow">{en}</p>
     <h1>{title}</h1>

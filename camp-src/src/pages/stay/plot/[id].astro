@@ -1,0 +1,97 @@
+---
+// 1区画ごとの詳細ページ（例：/stay/plot/a-01/）
+import Base from '../../../layouts/Base.astro';
+import PageHead from '../../../components/PageHead.astro';
+import Breadcrumb from '../../../components/Breadcrumb.astro';
+import Photo from '../../../components/Photo.astro';
+import SiteMap from '../../../components/SiteMap.astro';
+import { PLOTS, plotInfo } from '../../../data/plots.js';
+import { siteById, ENTRY_FEE } from '../../../data/camp.js';
+import { u } from '../../../lib/url.js';
+
+export function getStaticPaths() {
+  return PLOTS.map((p) => ({ params: { id: p.id.toLowerCase() }, props: { id: p.id } }));
+}
+const { id } = Astro.props;
+const p = plotInfo(id);
+const t = siteById(p.type);
+const k = p.type.toLowerCase();
+const same = PLOTS.filter((x) => x.id.startsWith(p.type + '-'));
+const idx = same.findIndex((x) => x.id === id);
+const prev = same[idx - 1];
+const next = same[idx + 1];
+const yen = (n) => n.toLocaleString('ja-JP') + '円';
+const viewFallback = { a: 'hero', b: 'site-b', c: 'site-c', d: 'site-d' }[k];
+---
+<Base title={`区画 ${id}（${t.short}）`} description={`${t.name}の区画${id}。広さ${p.size}、${p.view}。隣の区画まで約${p.neighbor}m、トイレまで約${p.toilet.m}m。`} current="stay/">
+  <PageHead en={`Plot ${id}`} title={`区画 ${id}`} lead={`${t.name}｜${p.view}`} photo={`view-${k}`} fallback={viewFallback} />
+  <Breadcrumb items={[{ label: '泊まる', href: 'stay/' }, { label: t.name, href: `stay/${t.slug}/` }, { label: `区画 ${id}` }]} />
+
+  <section class="section">
+    <div class="wrap plot-top">
+      <div class="plot-photos">
+        <figure class="plot-fig">
+          <Photo name={`plot-${k}`} fallback={`site-${k}`} alt={`${t.name}の区画の様子`} ratio="4 / 3" eager />
+          <figcaption>区画の様子（{t.short}・イメージ）</figcaption>
+        </figure>
+        <figure class="plot-fig">
+          <Photo name={`view-${k}`} fallback={viewFallback} alt={`区画から見える景色：${p.view}`} ratio="16 / 9" />
+          <figcaption>区画からの眺め：{p.view}</figcaption>
+        </figure>
+      </div>
+      <div class="plot-info">
+        <p class="badge"><span class={`dot dot-${t.color}`}></span>{t.id}エリア・{t.short}</p>
+        <h2 class="plot-title">区画 {id}</h2>
+        <ul class="plot-kpis">
+          <li><span>広さ</span><b>{p.size}</b><small>約{p.area}㎡</small></li>
+          <li><span>隣の区画まで</span><b>約{p.neighbor}m</b><small>区画の端から端</small></li>
+          <li><span>トイレまで</span><b>約{p.toilet.m}m</b><small>徒歩{p.toilet.min}分</small></li>
+          <li><span>炊事場まで</span><b>約{p.kitchen.m}m</b><small>徒歩{p.kitchen.min}分</small></li>
+        </ul>
+        <dl class="dl">
+          <dt>眺め</dt><dd>{p.view}</dd>
+          <dt>地面</dt><dd>{p.ground}</dd>
+          <dt>日当たり</dt><dd>{p.sun}</dd>
+          <dt>電源</dt><dd>{t.power ? 'あり（AC100V・1500Wまで）' : 'なし'}</dd>
+          <dt>車</dt><dd>{t.car ? '区画に1台横付けできます' : `駐車場から徒歩（リヤカー無料）`}</dd>
+          <dt>近いトイレ</dt><dd>{p.toilet.name}</dd>
+          <dt>料金（1泊）</dt><dd>平日 {yen(t.weekday)}／土曜・祝前日 {yen(t.holiday)}{t.includedPeople ? '（2名分込み）' : `＋入場料 大人${yen(ENTRY_FEE.adult)}`}</dd>
+        </dl>
+        {p.tags.length > 0 && <ul class="tags plot-tags">{p.tags.map((x) => <li>{x}</li>)}</ul>}
+        <div class="btn-row">
+          <a class="btn btn-amber" href={u(`reserve/?type=${p.type}&plot=${id}`)}>この区画の空き状況を見る</a>
+          <a class="btn btn-line" href={u(`stay/${t.slug}/`)}>{t.short}の区画一覧</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section bg-cream">
+    <div class="wrap">
+      <p class="eyebrow center">Location</p>
+      <h2 class="title center">区画の場所</h2>
+      <p class="title-lead center">オレンジの枠が区画 {id} です。ほかの区画を押すと、その区画の情報に切り替わります。</p>
+      <SiteMap current={id} id="plotmap" />
+      <nav class="plot-pager" aria-label="同じエリアの区画">
+        {prev ? <a class="btn btn-line btn-sm" href={u(`stay/plot/${prev.id.toLowerCase()}/`)}>← 区画 {prev.id}</a> : <span></span>}
+        {next ? <a class="btn btn-line btn-sm" href={u(`stay/plot/${next.id.toLowerCase()}/`)}>区画 {next.id} →</a> : <span></span>}
+      </nav>
+    </div>
+  </section>
+</Base>
+<style>
+  .plot-top { display: grid; grid-template-columns: 1.1fr 1fr; gap: 40px; align-items: start; }
+  .plot-photos { display: grid; gap: 16px; }
+  .plot-fig { margin: 0; }
+  .plot-fig :global(.photo) { border-radius: var(--radius); }
+  .plot-fig figcaption { margin-top: 6px; font-size: .82rem; color: var(--muted); }
+  .plot-title { margin: 6px 0 16px; font-family: "Josefin Sans", "Zen Kaku Gothic New", sans-serif; font-size: 2.2rem; color: var(--forest); }
+  .plot-kpis { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0 0 20px; padding: 0; list-style: none; }
+  .plot-kpis li { display: grid; padding: 14px 16px; background: var(--white); border-radius: 12px; box-shadow: var(--shadow); }
+  .plot-kpis span { font-size: .78rem; font-weight: 700; color: var(--muted); }
+  .plot-kpis b { font-size: 1.35rem; color: var(--forest); line-height: 1.4; }
+  .plot-kpis small { font-size: .75rem; color: var(--muted); }
+  .plot-tags { margin: 16px 0 24px; }
+  .plot-pager { display: flex; justify-content: space-between; margin-top: 24px; }
+  @media (max-width: 900px) { .plot-top { grid-template-columns: 1fr; gap: 28px; } }
+</style>

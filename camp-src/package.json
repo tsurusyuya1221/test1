@@ -5,7 +5,8 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build && node scripts/clean.mjs",
-    "preview": "astro preview"
+    "preview": "astro preview",
+    "images": "node scripts/add-images.mjs"
   },
   "dependencies": {
     "astro": "5.18.2"
