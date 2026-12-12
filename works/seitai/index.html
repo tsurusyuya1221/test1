@@ -237,7 +237,9 @@
         <div class="web-reserve" id="web-reserve">
           <h3>Webで予約をリクエスト</h3>
           <p class="web-reserve-lead">ご希望の日時を送っていただければ、当院から確定のご連絡をします（24時間受付）。</p>
-          <form class="reserve-form" id="reserve-form" novalidate data-flow data-thanks="thanks.html">
+          <form class="reserve-form" id="reserve-form" novalidate data-flow data-thanks="thanks.html" data-endpoint="https://formspree.io/f/mdezebdj">
+            <input type="hidden" name="_subject" value="【整体院LP】Web予約">
+            <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
             <label class="field"><span class="field-label">お名前 <em>必須</em></span><input type="text" name="name" autocomplete="name" required placeholder="例）山田 花子"></label>
             <label class="field"><span class="field-label">電話番号 <em>必須</em></span><input type="tel" name="tel" autocomplete="tel" inputmode="tel" required pattern="[0-9\-]{10,13}" placeholder="例）09012345678"></label>
             <label class="field"><span class="field-label">第1希望日 <em>必須</em></span><input type="date" name="date" required></label>

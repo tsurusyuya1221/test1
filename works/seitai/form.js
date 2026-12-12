@@ -46,7 +46,7 @@
       var seen = {};
       var out = [];
       Array.prototype.forEach.call(form.elements, function (el) {
-        if (!el.name || el.name === 'agree' || seen[el.name] || el.type === 'submit') return;
+        if (!el.name || el.name === 'agree' || el.name.charAt(0) === '_' || seen[el.name] || el.type === 'submit') return;
         seen[el.name] = true;
         var value;
         if (el.type === 'radio') {
@@ -92,7 +92,12 @@
         btn.disabled = true;
         btn.textContent = '送信中…';
         if (!form.dataset.endpoint) { setTimeout(go, 500); return; }
-        fetch(form.dataset.endpoint, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' } })
+        // メールが読みやすいよう、項目名を日本語のラベルにして送る
+        var data = new FormData();
+        ['_subject', '_gotcha'].forEach(function (k) { if (form.elements[k]) data.append(k, form.elements[k].value); });
+        rows().forEach(function (r) { data.append(r[0], r[1]); });
+        if (form.elements.email && form.elements.email.value) data.append('_replyto', form.elements.email.value);
+        fetch(form.dataset.endpoint, { method: 'POST', body: data, headers: { Accept: 'application/json' } })
           .then(function (res) { if (!res.ok) throw new Error(res.status); go(); })
           .catch(function () {
             btn.disabled = false;

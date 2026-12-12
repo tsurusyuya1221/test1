@@ -225,7 +225,9 @@
     <div class="wrap">
       <h2 class="title"><span>FREE COUNSELING</span>無料カウンセリング予約</h2>
       <p class="counseling-lead">体組成測定・姿勢チェック・食事アドバイス付き（約60分）。<br>今月の残り枠：<b>あと5名</b></p>
-      <form class="form" id="counseling-form" novalidate data-flow data-thanks="thanks.html">
+      <form class="form" id="counseling-form" novalidate data-flow data-thanks="thanks.html" data-endpoint="https://formspree.io/f/mdezebdj">
+            <input type="hidden" name="_subject" value="【ジムLP】無料カウンセリング予約">
+            <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
         <label class="field"><span>お名前</span><input type="text" name="name" autocomplete="name" required placeholder="山田 花子"></label>
         <label class="field"><span>メールアドレス</span><input type="email" name="email" autocomplete="email" required placeholder="example@mail.com"></label>
         <label class="field"><span>第1希望日</span><input type="date" name="date" required></label>
