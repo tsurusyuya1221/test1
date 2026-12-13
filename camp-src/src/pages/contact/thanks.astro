@@ -2,7 +2,6 @@
 import Base from '../../layouts/Base.astro';
 import Breadcrumb from '../../components/Breadcrumb.astro';
 import Steps from '../../components/Steps.astro';
-import { CAMP } from '../../data/camp.js';
 import { u } from '../../lib/url.js';
 ---
 <Base title="送信完了｜お問い合わせ" description="お問い合わせを受け付けました。" hideCta>
@@ -14,8 +13,8 @@ import { u } from '../../lib/url.js';
       <div class="panel center">
         <p class="eyebrow">受付番号</p>
         <p class="res-no" id="no">—</p>
-        <p id="msg">お問い合わせありがとうございます。<br>2営業日以内に、ご入力のメールアドレスへご返信します。</p>
-        <p class="hint">返信が届かない場合は、迷惑メールフォルダをご確認いただくか、お電話（{CAMP.tel}）でご連絡ください。</p>
+        <p id="msg">お問い合わせありがとうございます。<br>内容はサイトの制作者に届きました。</p>
+        <p class="hint">架空のキャンプ場のため、予約などへのご返信はできません。ご了承ください。</p>
         <a class="btn btn-amber" href={u('')}>トップページへ戻る</a>
       </div>
     </div>
