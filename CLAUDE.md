@@ -11,6 +11,16 @@
 - マージの前に、ビルドと動作テスト（PC・スマホ幅）を通しておくこと。テストが通らないものはマージしない。
 - マージ方式は通常の merge（squash / rebase はしない）。
 
+## 画像の用意（オーナーの方針）
+- まず **Unsplash コネクタ**で探し、合う写真があればそれを使う（`plus: none` の無料写真のみ。`download_asset` で取得して記録する）。
+  - 使った写真は、撮影者名と「Unsplash」のクレジットをページ下部などに載せる。
+  - 縮小・WebP化して `public/images/`（キャンプ場）や各LPのフォルダに置く。
+- Unsplash で見つからないもの（区画の広さなど指定が細かいもの）は、**Gemini 用のプロンプトを用意**してオーナーに渡す。
+  - 日本語の「まとめて貼るプロンプト」（1枚ずつ番号順、「次」で進む形式）と、ファイル名・使う場所の一覧をセットにする。
+  - キャンプ場は `camp-src/IMAGE-PROMPTS.md` に追記する。
+- Google画像検索などで拾った、利用許可の明記がない画像は使わない。
+- オーナーが「この画像はGeminiで作る」と言ったものは、Unsplash で差し替えない。
+
 ## 構成メモ
 - `index.html` / `style1.css`：ポートフォリオのトップ
 - `works/seitai`・`works/recruit`・`works/gym`：LP。フォームは `form.js` と Formspree（`data-endpoint`）で送信
