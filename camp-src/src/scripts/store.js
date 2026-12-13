@@ -244,9 +244,30 @@ export const getDraft = () => read(KEY.draft, null, 'session');
 export const saveDraft = (d) => write(KEY.draft, d, 'session');
 
 // ---------- お問い合わせ（いまは送信せず、完了ページの表示用に一時保存） ----------
-export function sendContact(form) {
+// お問い合わせだけは Formspree 経由で制作者のメールに実際に届く
+const CONTACT_ENDPOINT = 'https://formspree.io/f/mdezebdj';
+export async function sendContact(form) {
   const receipt = { ...form, no: randomId('Q-', 6), at: new Date().toISOString() };
+  const body = {
+    _subject: `【キャンプ場】${form.kind}（${receipt.no}）`,
+    _replyto: form.email,
+    _gotcha: form.gotcha || '',
+    受付番号: receipt.no,
+    種類: form.kind,
+    お名前: `${form.name}（${form.kana}）`,
+    メールアドレス: form.email,
+    電話番号: form.tel || '（未入力）',
+    予約番号: form.resno || '（未入力）',
+    内容: form.message,
+  };
+  let res;
+  try {
+    res = await fetch(CONTACT_ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(body) });
+  } catch {
+    throw new Error('送信できませんでした。通信環境をご確認のうえ、もう一度お試しください。');
+  }
+  if (!res.ok) throw new Error('送信できませんでした。時間をおいてもう一度お試しください。');
   write(KEY.contact, receipt, 'session');
-  return delay(receipt);
+  return receipt;
 }
 export const lastContact = () => read(KEY.contact, null, 'session');

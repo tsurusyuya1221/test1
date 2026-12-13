@@ -5,7 +5,7 @@ import PageHead from '../../components/PageHead.astro';
 import Steps from '../../components/Steps.astro';
 import { CAMP } from '../../data/camp.js';
 import { u } from '../../lib/url.js';
-const kinds = ['ご予約について', '予約の変更・キャンセル', '団体・貸切のご相談', '取材・撮影のご依頼', 'その他'];
+const kinds = ['サイトの感想', 'ご予約について', '予約の変更・キャンセル', '団体・貸切のご相談', '取材・撮影のご依頼', 'その他'];
 ---
 <Base title="お問い合わせ" description="ご予約・ご利用についてのお問い合わせフォームです。" hideCta>
   <Breadcrumb items={[{ label: 'お問い合わせ' }]} />
@@ -21,7 +21,8 @@ const kinds = ['ご予約について', '予約の変更・キャンセル', '�
       <div data-view="input">
         <form class="panel form" id="contact-form" novalidate>
           <h2 class="sr-only">お問い合わせ内容の入力</h2>
-          <div class="demo-note"><b>制作サンプルのため、実際には送信されません</b>実在の個人情報は入力しないでください。</div>
+          <div class="demo-note"><b>このフォームの内容は、サイトの制作者に実際に届きます</b>架空のキャンプ場のため、予約などのお問い合わせには対応できません。サイトの感想は大歓迎です。お名前はニックネームで、電話番号・予約番号は空欄でかまいません。</div>
+          <input type="text" name="_gotcha" id="gotcha" tabindex="-1" autocomplete="off" aria-hidden="true" class="hp">
           <div class="field">
             <span class="label" id="kind-label">お問い合わせの種類<span class="req">必須</span></span>
             <div class="radio-cards" role="radiogroup" aria-labelledby="kind-label" id="kind">
@@ -95,7 +96,7 @@ const kinds = ['ご予約について', '予約の変更・キャンセル', '�
     e.preventDefault();
     if (!validate(form, rules)) return;
     const v = (id) => $('#' + id).value.trim();
-    data = { kind: form.querySelector('[name=kind]:checked').value, name: v('name'), kana: v('kana'), email: v('email'), tel: v('tel'), resno: v('resno'), message: v('message') };
+    data = { kind: form.querySelector('[name=kind]:checked').value, name: v('name'), kana: v('kana'), email: v('email'), tel: v('tel'), resno: v('resno'), message: v('message'), gotcha: $('#gotcha').value };
     const rows = [['種類', data.kind], ['お名前', `${data.name}（${data.kana}）`], ['メールアドレス', data.email], ['電話番号', data.tel || '（未入力）'], ['予約番号', data.resno || '（未入力）'], ['内容', data.message]];
     $('#confirm-list').innerHTML = rows.map(([k, val]) => `<dt>${k}</dt><dd>${esc(val)}</dd>`).join('');
     showView('confirm');
@@ -119,6 +120,7 @@ const kinds = ['ご予約について', '予約の変更・キャンセル', '�
   .contact-ways .panel + .panel { margin-top: 0; }
   .contact-ways b { color: var(--forest); }
   .contact-ways span { font-size: .88rem; color: var(--muted); }
+  .hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
   .label { display: block; margin-bottom: 8px; font-weight: 700; }
   .confirm-btns { margin-top: 24px; }
   @media (max-width: 760px) { .contact-ways { grid-template-columns: 1fr; } }
