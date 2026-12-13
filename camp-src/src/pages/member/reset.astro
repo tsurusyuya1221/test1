@@ -30,7 +30,7 @@ import { u } from '../../lib/url.js';
           <div class="demo-note" id="demo-box"></div>
           <div class="field">
             <label for="code">確認コード<span class="req">必須</span></label>
-            <input class="input code-input" id="code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required>
+            <input class="input code-input" id="code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="10" required>
           </div>
           <div class="field">
             <label for="password">新しいパスワード<span class="req">必須</span></label>
@@ -57,6 +57,7 @@ import { u } from '../../lib/url.js';
 <script>
   import { requestReset, resetPassword, validatePassword } from '../../scripts/store.js';
   import { $, esc, validate, R, bindPasswordToggles, showView, busy } from '../../scripts/ui.js';
+  import { LIVE as LIVE_MODE } from '../../lib/mode.js';
 
   bindPasswordToggles();
   const emailForm = $('#email-form');
@@ -65,13 +66,24 @@ import { u } from '../../lib/url.js';
     if (!validate(emailForm, { email: R.email })) return;
     const btn = emailForm.querySelector('[type=submit]');
     busy(btn, true, '送信中…');
-    const r = await requestReset($('#email').value);
-    busy(btn, false);
+    let r;
+    try {
+      r = await requestReset($('#email').value);
+    } catch (err) {
+      const box = emailForm.querySelector('.alert-error') || Object.assign(document.createElement('p'), { className: 'alert alert-error', role: 'alert' });
+      box.textContent = err.message;
+      emailForm.querySelector('[type=submit]').before(box);
+      return;
+    } finally {
+      busy(btn, false);
+    }
     $('#sent-email').textContent = r.email;
-    // 実運用では「登録の有無」を画面で明かさない。デモなのでコードの有無だけ案内する
-    $('#demo-box').innerHTML = r.code
-      ? `<b>デモ用：メールの代わりにここに表示しています</b>確認コード <span class="demo-code">${esc(r.code)}</span>`
-      : '<b>デモ用のお知らせ</b>このメールアドレスは登録されていないため、コードは発行されていません。';
+    // 実運用では「登録の有無」を画面で明かさない（学習版は Supabase がそのように動く）
+    $('#demo-box').innerHTML = LIVE_MODE
+      ? '<b>メールをご確認ください</b>パスワード再設定用の確認コード（数字）が届きます。届かない場合は迷惑メールフォルダもご確認ください。'
+      : r.code
+        ? `<b>デモ用：メールの代わりにここに表示しています</b>確認コード <span class="demo-code">${esc(r.code)}</span>`
+        : '<b>デモ用のお知らせ</b>このメールアドレスは登録されていないため、コードは発行されていません。';
     showView('code');
   });
 
@@ -80,7 +92,7 @@ import { u } from '../../lib/url.js';
     e.preventDefault();
     $('#reset-error').textContent = '';
     const rules = {
-      code: (v) => (/^\d{6}$/.test(v) ? '' : '6桁の確認コードを入力してください。'),
+      code: (v) => (/^\d{6,10}$/.test(v.trim()) ? '' : 'メールに記載された数字の確認コードを入力してください。'),
       password: (v) => (!v ? '新しいパスワードを入力してください。' : validatePassword(v)),
     };
     if (!validate(resetForm, rules)) return;

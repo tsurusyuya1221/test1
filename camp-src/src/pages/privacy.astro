@@ -4,13 +4,14 @@ import PageHead from '../components/PageHead.astro';
 import Breadcrumb from '../components/Breadcrumb.astro';
 import { CAMP } from '../data/camp.js';
 import { u } from '../lib/url.js';
+import { LIVE } from '../lib/mode.js';
 ---
 <Base title="プライバシーポリシー" description="お客さまの個人情報の取り扱いについて。">
   <PageHead en="Privacy Policy" title="プライバシーポリシー" />
   <Breadcrumb items={[{ label: 'プライバシーポリシー' }]} />
   <section class="section">
     <div class="wrap-narrow prose">
-      <div class="demo-note"><b>制作サンプルについて</b>このページは架空のキャンプ場のための文例です。会員登録・予約の情報はお使いのブラウザ内にのみ保存され、誰にも送信されません。お問い合わせフォームの内容だけは、フォーム送信サービス（Formspree）を通じてサイトの制作者に届きます。</div>
+      <div class="demo-note"><b>制作サンプルについて</b>このページは架空のキャンプ場のための文例です。{LIVE ? '学習版では、会員登録の情報（メールアドレス・お名前など）は認証サービス Supabase に保存されます。予約の情報はお使いのブラウザ内にのみ保存されます。' : '会員登録・予約の情報はお使いのブラウザ内にのみ保存され、誰にも送信されません。'}お問い合わせフォームの内容だけは、フォーム送信サービス（Formspree）を通じてサイトの制作者に届きます。</div>
       <p>{CAMP.company}（以下「当社」）は、お客さまの個人情報を以下のとおり取り扱います。</p>
       <h2 class="h2">1. 取得する情報</h2>
       <p>会員登録・ご予約・お問い合わせの際に、お名前、ふりがな、メールアドレス、電話番号、住所、車両ナンバー、ご予約内容を取得します。</p>

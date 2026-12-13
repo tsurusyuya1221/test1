@@ -5,15 +5,22 @@
 // どの関数も Promise を返す形にしてあるのは、通信に置き換えたときと使い方を揃えるため。
 
 import { calcPrice, freePlots, toISO } from '../lib/booking.js';
+import { LIVE, AUTH_STORAGE_KEY } from '../lib/mode.js';
 
+// 学習版（Supabase）のときだけ、会員まわりを auth-live.js に任せる。
+// 公開版のビルドではこの読み込み自体が消えるので、Supabase のプログラムは含まれない
+const live = LIVE ? () => import('./auth-live.js') : null;
+if (LIVE && typeof window !== 'undefined') live().then((m) => m.init()).catch(() => {});
+
+const NS = LIVE ? 'rurigamori-live:' : 'rurigamori:'; // 公開版と学習版でデータを混ぜない
 const KEY = {
   users: 'rurigamori:users',
   session: 'rurigamori:session',
-  reservations: 'rurigamori:reservations',
+  reservations: NS + 'reservations',
   pendingSignup: 'rurigamori:pendingSignup',
   pendingReset: 'rurigamori:pendingReset',
-  draft: 'rurigamori:draft',
-  contact: 'rurigamori:contact',
+  draft: NS + 'draft',
+  contact: NS + 'contact',
 };
 
 // ---------- 保存の土台（プライベートブラウズ等で使えなくても落ちないようにする） ----------
@@ -72,6 +79,7 @@ export function validatePassword(pw) {
 
 // 会員登録 1/2：入力内容を仮保存し、確認コードを発行（本来はメールで送る）
 export async function startSignup(form) {
+  if (LIVE) return (await live()).startSignup(form);
   const email = form.email.trim().toLowerCase();
   if (users().some((u) => u.email === email)) return fail('このメールアドレスはすでに登録されています。ログインしてください。');
   const pwErr = validatePassword(form.password);
@@ -89,12 +97,14 @@ export async function startSignup(form) {
 }
 
 export const pendingSignup = () => {
+  if (LIVE) { try { const p = JSON.parse(sessionStorage.getItem('rurigamori-live:pendingSignup')); return p && { email: p.email, code: null }; } catch { return null; } }
   const p = read(KEY.pendingSignup, null, 'session');
   return p && { email: p.email, code: p.code };
 };
 
 // 会員登録 2/2：確認コードが合えば本登録してログイン状態にする
 export async function verifySignup(code) {
+  if (LIVE) return (await live()).verifySignup(code);
   const p = read(KEY.pendingSignup, null, 'session');
   if (!p) return fail('登録の手続きが見つかりません。最初からやり直してください。');
   if (Date.now() > p.expires) return fail('確認コードの有効期限が切れました。最初からやり直してください。');
@@ -108,6 +118,7 @@ export async function verifySignup(code) {
 }
 
 export async function login(email, password) {
+  if (LIVE) return (await live()).login(email, password);
   const u = users().find((x) => x.email === email.trim().toLowerCase());
   if (!u || (await hashPassword(password, u.salt)) !== u.passHash) {
     return fail('メールアドレスまたはパスワードが正しくありません。');
@@ -116,12 +127,24 @@ export async function login(email, password) {
   return delay(publicUser(u));
 }
 
-export function logout() {
+export async function logout() {
+  if (LIVE) return (await live()).logout();
   write(KEY.session, null);
   return delay(true);
 }
 
+// 学習版：Supabase が保存したログイン状態を、すぐ（同期的に）読み出す
+function liveCurrentUser() {
+  try {
+    const s = JSON.parse(localStorage.getItem(AUTH_STORAGE_KEY));
+    const u = s && (s.user || s.currentSession?.user);
+    if (!u) return null;
+    return { id: u.id, email: u.email, ...(u.user_metadata || {}), createdAt: u.created_at };
+  } catch { return null; }
+}
+
 export function currentUser() {
+  if (LIVE) return liveCurrentUser();
   const s = read(KEY.session, null);
   if (!s) return null;
   return publicUser(users().find((u) => u.id === s.userId)) || null;
@@ -130,6 +153,7 @@ export function currentUser() {
 export async function updateProfile(changes) {
   const me = currentUser();
   if (!me) return fail('ログインしてください。');
+  if (LIVE) return (await live()).updateProfile(changes);
   const list = users().map((u) => (u.id === me.id ? { ...u, ...changes } : u));
   write(KEY.users, list);
   return delay(currentUser());
@@ -137,6 +161,12 @@ export async function updateProfile(changes) {
 
 export async function changePassword(current, next) {
   const me = currentUser();
+  if (LIVE) {
+    if (!me) return fail('ログインしてください。');
+    const err = validatePassword(next);
+    if (err) return fail(err);
+    return (await live()).changePassword(me.email, current, next);
+  }
   const u = users().find((x) => x.id === me?.id);
   if (!u) return fail('ログインしてください。');
   if ((await hashPassword(current, u.salt)) !== u.passHash) return fail('現在のパスワードが正しくありません。');
@@ -153,6 +183,7 @@ export async function deleteAccount() {
   if (!me) return fail('ログインしてください。');
   const active = myReservationsSync(me.id).filter((r) => r.status === 'confirmed' && r.checkin >= toISO(new Date()));
   if (active.length) return fail('今後のご予約が残っているため退会できません。先にキャンセルしてください。');
+  if (LIVE) return (await live()).deleteAccount();
   write(KEY.users, users().filter((u) => u.id !== me.id));
   write(KEY.session, null);
   return delay(true);
@@ -160,6 +191,7 @@ export async function deleteAccount() {
 
 // パスワード再設定：コード発行 → コード確認と新パスワード登録
 export async function requestReset(email) {
+  if (LIVE) return (await live()).requestReset(email);
   const e = email.trim().toLowerCase();
   const exists = users().some((u) => u.email === e);
   // 実運用では、登録の有無に関係なく同じ案内を出す（登録済みかどうかを他人に知られないため）
@@ -169,6 +201,11 @@ export async function requestReset(email) {
 }
 
 export async function resetPassword(code, next) {
+  if (LIVE) {
+    const err = validatePassword(next);
+    if (err) return fail(err);
+    return (await live()).resetPassword(code, next);
+  }
   const p = read(KEY.pendingReset, null, 'session');
   if (!p || Date.now() > p.expires || code.trim() !== p.code) return fail('確認コードが正しくないか、有効期限が切れています。');
   const err = validatePassword(next);
@@ -237,7 +274,7 @@ export function setReservationStatus(id, status) {
   write(KEY.reservations, allReservationsSync().map((x) => (x.id === id ? { ...x, status } : x)));
   return delay(true);
 }
-export const allUsersSync = () => users().map(publicUser);
+export const allUsersSync = () => (LIVE ? [currentUser()].filter(Boolean) : users().map(publicUser));
 
 // ---------- 予約の途中データ（ページをまたいで持ち回る） ----------
 export const getDraft = () => read(KEY.draft, null, 'session');

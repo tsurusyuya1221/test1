@@ -24,5 +24,7 @@
 ## 構成メモ
 - `index.html` / `style1.css`：ポートフォリオのトップ
 - `works/seitai`・`works/recruit`・`works/gym`：LP。フォームは `form.js` と Formspree（`data-endpoint`）で送信
-- `camp-src/`：キャンプ場サイト（Astro）。`npm run build` で `works/camp/` に出力する。`works/camp/` を直接編集しない
+- `camp-src/`：キャンプ場サイト（Astro）。`npm run build` で公開版 `works/camp/` と学習版 `works/camp-live/` の両方を出力する。出力先を直接編集しない
+  - 学習版は会員登録・ログインを Supabase Auth で本当に動かす（`src/scripts/auth-live.js`、設定は `camp-src/SUPABASE.md`）。公開版には Supabase を含めない
+  - テストで Supabase にサインアップ・パスワード再設定のメールを送らせない（届かないアドレスへの送信はプロジェクトの評価を下げる）。メールを使う確認はオーナーに頼む
 - 架空サイトである旨の表示と noindex は残すこと
