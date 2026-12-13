@@ -59,6 +59,7 @@ a.card:hover .photo img { transform: scale(1.05); }
 
 .demo-bar { margin: 0; padding: 6px 16px; font-size: .78rem; line-height: 1.6; text-align: center; color: #e8e8e8; background: #111; }
 .demo-bar a { margin-left: 8px; color: var(--amber); }
+.demo-bar.is-live { background: #13324a; }
 
 /* ---------- ボタン ---------- */
 .btn {

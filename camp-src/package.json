@@ -4,11 +4,14 @@
   "type": "module",
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build && node scripts/clean.mjs",
+    "build": "npm run build:demo && npm run build:live",
+    "build:demo": "astro build && node scripts/clean.mjs camp",
+    "build:live": "PUBLIC_AUTH=supabase astro build && node scripts/clean.mjs camp-live",
     "preview": "astro preview",
     "images": "node scripts/add-images.mjs"
   },
   "dependencies": {
+    "@supabase/supabase-js": "2.119.2",
     "astro": "5.18.2"
   }
 }

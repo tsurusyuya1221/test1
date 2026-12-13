@@ -3,6 +3,7 @@
 import '../styles/global.css';
 import { CAMP, NAV, SITE_TYPES } from '../data/camp.js';
 import { u } from '../lib/url.js';
+import { LIVE } from '../lib/mode.js';
 
 const { title, description = '', hideCta = false, current = '' } = Astro.props;
 const fullTitle = title ? `${title}｜${CAMP.name}` : `${CAMP.name}｜湖畔のオートキャンプ・グランピング`;
@@ -35,7 +36,9 @@ const ogImage = new URL(u('og.jpg'), Astro.site).href;
 </head>
 <body>
   <a class="skip" href="#main">本文へスキップ</a>
-  <p class="demo-bar">これはポートフォリオ用の<strong>架空のキャンプ場サイト</strong>です。予約・会員情報はお使いのブラウザ内にだけ保存されます（お問い合わせフォームのみ制作者に届きます）。<a href={u('../../')}>制作実績に戻る</a></p>
+  {LIVE
+    ? <p class="demo-bar is-live"><strong>学習版</strong>：会員登録・ログインは Supabase で本当に動き、確認コードがメールで届きます（予約はブラウザ内に保存）。<a href={u('../camp/')}>通常のデモ版へ</a>／<a href={u('../../')}>制作実績に戻る</a></p>
+    : <p class="demo-bar">これはポートフォリオ用の<strong>架空のキャンプ場サイト</strong>です。予約・会員情報はお使いのブラウザ内にだけ保存されます（お問い合わせフォームのみ制作者に届きます）。<a href={u('../../')}>制作実績に戻る</a></p>}
 
   <header class="header">
     <div class="wrap header-inner">
